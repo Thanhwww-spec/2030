@@ -1,366 +1,2037 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>ĐỒNG HỒ ĐIỆN ONLINE</title>
-
-<style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-body{
-    background:#0f172a;
-    font-family:Arial;
-    color:white;
-    text-align:center;
-}
-
-/*========== HEADER ==========*/
-
-.header{
-
-    background:
-    linear-gradient(
-    145deg,
-    #111827,
-    #1e293b);
-
-    padding:20px;
-
-    font-size:24px;
-
-    font-weight:bold;
-
-    box-shadow:
-    0 5px 20px rgba(0,0,0,0.5);
-}
-
-/*========== CONTAINER ==========*/
-
-.container{
-
-    display:grid;
-
-    grid-template-columns:
-    repeat(2,1fr);
-
-    gap:12px;
-
-    padding:12px;
-}
-
-/*========== CARD ==========*/
-
-.box{
-
-    background:
-    linear-gradient(
-    145deg,
-    #1e293b,
-    #0f172a);
-
-    border-radius:20px;
-
-    padding:20px;
-
-    box-shadow:
-    0 6px 20px rgba(0,0,0,0.45);
-
-    border:
-    1px solid rgba(255,255,255,0.05);
-
-    transition:0.3s;
-}
-
-.box:hover{
-    transform:
-    translateY(-3px);
-}
-
-/*========== TITLE ==========*/
-
-.title{
-
-    font-size:16px;
-
-    color:#94a3b8;
-
-    margin-bottom:12px;
-}
-
-/*========== VALUE ==========*/
-
-.value{
-
-    font-size:28px;
-
-    font-weight:bold;
-
-    color:white;
-
-    text-shadow:
-    0 0 10px rgba(255,255,255,0.15);
-}
-
-/*========== MONEY CARD ==========*/
-
-.money{
-
-    background:
-    linear-gradient(
-    145deg,
-    #16a34a,
-    #15803d);
-}
-
-/*========== TIME CARD ==========*/
-
-.runtime{
-
-    background:
-    linear-gradient(
-    145deg,
-    #2563eb,
-    #1d4ed8);
-}
-
-/*========== RESET BUTTON ==========*/
-
-.resetBox{
-
-    margin-top:20px;
-}
-
-.resetBtn{
-
-    border:none;
-
-    background:
-    linear-gradient(
-    145deg,
-    #dc2626,
-    #ef4444);
-
-    color:white;
-
-    padding:18px 30px;
-
-    border-radius:18px;
-
-    font-size:18px;
-
-    font-weight:bold;
-
-    box-shadow:
-    0 5px 20px rgba(255,0,0,0.35);
-
-    transition:0.3s;
-}
-
-.resetBtn:hover{
-
-    transform:
-    scale(1.05);
-}
-
-/*========== FOOTER ==========*/
-
-.footer{
-
-    margin:20px;
-
-    color:#64748b;
-
-    font-size:14px;
-}
-
-/*========== MOBILE ==========*/
-
-@media(max-width:600px){
-
-    .value{
-        font-size:24px;
-    }
-
-    .title{
-        font-size:14px;
-    }
-
-    .header{
-        font-size:20px;
-    }
-}
-
-</style>
-
-</head>
-
-<body>
-
-<!--========== HEADER ==========-->
-
-<div class="header">
-⚡ ĐỒNG HỒ ĐIỆN ONLINE
-</div>
-
-<!--========== CARDS ==========-->
-
-<div class="container">
-
-<div class="box">
-<div class="title">Điện áp</div>
-<div class="value" id="voltage">0 V</div>
-</div>
-
-<div class="box">
-<div class="title">Dòng điện</div>
-<div class="value" id="current">0 A</div>
-</div>
-
-<div class="box">
-<div class="title">Công suất</div>
-<div class="value" id="power">0 W</div>
-</div>
-
-<div class="box">
-<div class="title">Điện năng</div>
-<div class="value" id="energy">0 kWh</div>
-</div>
-
-<div class="box money">
-<div class="title">Tiền điện</div>
-<div class="value" id="money">0 đ</div>
-</div>
-
-<div class="box runtime">
-<div class="title">Thời gian</div>
-<div class="value" id="runtime">
-0 giờ
-</div>
-</div>
-
-</div>
-
-<!--========== RESET BUTTON ==========-->
-
-<div class="resetBox">
-
-<button
-class="resetBtn"
-onclick="resetEnergy()">
-
-RESET ĐIỆN NĂNG
-
-</button>
-
-</div>
-
-<!--========== FOOTER ==========-->
-
-<div class="footer">
-Firebase Realtime Monitor
-</div>
-
-<script>
-
-//========== FIREBASE URL ==========
-
-const firebaseURL =
-"https://mayvl-bf237-default-rtdb.asia-southeast1.firebasedatabase.app/PZEM.json";
-
-//========== LOAD DATA ==========
-
-async function loadData()
-{
-    try{
-
-        const response =
-        await fetch(firebaseURL);
-
-        const data =
-        await response.json();
-
-        // Điện áp
-        document.getElementById("voltage").innerHTML =
-        data.Voltage + " V";
-
-        // Dòng điện
-        document.getElementById("current").innerHTML =
-        data.Current + " A";
-
-        // Công suất
-        document.getElementById("power").innerHTML =
-        data.Power + " W";
-
-        // Điện năng
-        document.getElementById("energy").innerHTML =
-        data.Energy + " kWh";
-
-        // Tiền điện
-        document.getElementById("money").innerHTML =
-        parseInt(data.Money)
-        .toLocaleString()
-        + " đ";
-
-        // Thời gian
-        if(data.RunHours != undefined)
-        {
-            document.getElementById("runtime")
-            .innerHTML =
-
-            data.RunHours +
-            " giờ " +
-
-            data.RunMinutes +
-            " phút";
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Car AC - Điện Lạnh Ô Tô Cao Cấp</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Root Variables & Themes --- */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #1a1a1a;
+            --text-secondary: #606060;
+            --primary: #e60012; /* Đỏ Luxury */
+            --primary-hover: #b8000e;
+            --dark: #111111;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --glass-shadow: rgba(0, 0, 0, 0.08);
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
-    }
-    catch(error)
-    {
-        console.log(error);
-    }
-}
+        [data-theme="dark"] {
+            --bg-primary: #0b0b0b;
+            --bg-secondary: #121212;
+            --text-primary: #f5f5f5;
+            --text-secondary: #aaaaaa;
+            --glass-bg: rgba(18, 18, 18, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --glass-shadow: rgba(0, 0, 0, 0.4);
+            --card-bg: #1a1a1a;
+            --border-color: #2c2c2c;
+        }
 
-//========== RESET ENERGY ==========
+        /* --- Base Reset & Typography --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+            font-family: 'Inter', sans-serif;
+        }
 
-async function resetEnergy()
-{
-    let password =
-    prompt("Nhập mật khẩu reset:");
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+            line-height: 1.6;
+        }
 
-    // đổi mật khẩu ở đây
-    if(password !== "8888")
-    {
-        alert("Sai mật khẩu");
-        return;
-    }
+        a {
+            text-transform: none;
+            text-decoration: none;
+            color: inherit;
+        }
 
-    await fetch(
-    "https://mayvl-bf237-default-rtdb.asia-southeast1.firebasedatabase.app/PZEM/Reset.json",
-    {
-        method:"PUT",
-        body:"1"
-    });
+        ul {
+            list-style: none;
+        }
 
-    alert("Đã reset điện năng");
-}
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
 
-//========== AUTO UPDATE ==========
+        section {
+            padding: 80px 5%;
+            width: 100%;
+        }
 
-loadData();
+        /* --- Loading Animation --- */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--dark);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(230, 0, 18, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+        .loader-text {
+            color: #ffffff;
+            margin-top: 20px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
 
-setInterval(loadData, 3000);
+        /* --- Glassmorphism Utilities --- */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 var(--glass-shadow);
+        }
 
-</script>
+        /* --- Fade In Effects --- */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .fade-in.appear {
+            opacity: 1;
+            transform: translateY(0);
+        }
 
+        /* --- Header & Navigation --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 999;
+            transition: var(--transition);
+        }
+        header.scrolled {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .logo span {
+            color: var(--text-primary);
+        }
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        .nav-link {
+            font-size: 0.95rem;
+            font-weight: 500;
+            position: relative;
+            padding: 5px 0;
+            transition: var(--transition);
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary);
+            transition: var(--transition);
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .theme-toggle, .menu-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: var(--transition);
+        }
+        .theme-toggle:hover {
+            background: rgba(230,0,18,0.1);
+            color: var(--primary);
+        }
+        .menu-btn {
+            display: none;
+        }
+
+        /* --- Home Section --- */
+        #home {
+            height: 100vh;
+            min-height: 600px;
+            background: linear-gradient(135deg, rgba(0,0,0,0.85) 0%, rgba(20,20,20,0.6) 100%), 
+                        url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            color: #ffffff;
+            text-align: left;
+            padding-top: 100px;
+        }
+        .hero-content {
+            max-width: 800px;
+        }
+        .hero-tag {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: inline-block;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+        .hero-content p {
+            font-size: 1.1rem;
+            color: #cccccc;
+            margin-bottom: 35px;
+            max-width: 600px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 14px 32px;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(230, 0, 18, 0.3);
+        }
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            margin-left: 15px;
+        }
+        .btn-outline:hover {
+            background-color: #ffffff;
+            color: var(--dark);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- Section Styling Headers --- */
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--primary);
+        }
+        .section-header p {
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- Service Section (Máy Lạnh Úp Nóc) --- */
+        #services {
+            background-color: var(--bg-secondary);
+        }
+        .service-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .service-img {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .service-features {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .feature-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+        .feature-item:hover {
+            transform: translateX(5px);
+            border-color: var(--primary);
+        }
+        .feature-icon {
+            background-color: rgba(230, 0, 18, 0.1);
+            color: var(--primary);
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .feature-text h3 {
+            margin-bottom: 5px;
+            font-size: 1.15rem;
+        }
+        .feature-text p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* --- Calculator Section (Tính Công Suất & Ắc Quy) --- */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .calc-card {
+            padding: 40px;
+            border-radius: 12px;
+        }
+        .calc-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-transform: uppercase;
+        }
+        .calc-card h3 i {
+            color: var(--primary);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230,0,18,0.1);
+        }
+        .calc-btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .calc-result {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: rgba(230, 0, 18, 0.05);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 6px 6px 0;
+            display: none;
+        }
+        .calc-result p {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+        .calc-result span {
+            color: var(--primary);
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        /* --- Quotation Section (Báo Giá) --- */
+        #quotation {
+            background-color: var(--bg-secondary);
+        }
+        .quote-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.2fr 1.8fr;
+            gap: 40px;
+        }
+        .quote-form-panel {
+            padding: 30px;
+            border-radius: 12px;
+        }
+        .quote-list-panel {
+            padding: 30px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+        .quote-list-panel h3 {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .clear-quotes-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .quote-table-wrapper {
+            overflow-x: auto;
+            flex-grow: 1;
+        }
+        .quote-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+        .quote-table th, .quote-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .quote-table th {
+            font-weight: 600;
+            background-color: rgba(0,0,0,0.03);
+        }
+        [data-theme="dark"] .quote-table th {
+            background-color: rgba(255,255,255,0.03);
+        }
+        .quote-action-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .empty-quote-msg {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px 0;
+        }
+
+        /* --- Gallery Section (Thư Viện Hình Ảnh) --- */
+        .gallery-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .upload-zone {
+            border: 2px dashed var(--primary);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            background-color: rgba(230,0,18,0.02);
+            margin-bottom: 40px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .upload-zone:hover {
+            background-color: rgba(230,0,18,0.05);
+        }
+        .upload-zone i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        .upload-zone p {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .upload-zone span {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        #imageInput {
+            display: none;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .gallery-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            group: hover;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .gallery-item:hover img {
+            transform: scale(1.08);
+        }
+        .gallery-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+        .gallery-overlay span {
+            color: #ffffff;
+            font-size: 0.85rem;
+        }
+        .delete-img-btn {
+            background: rgba(230, 0, 18, 0.9);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .delete-img-btn:hover {
+            background: #ffffff;
+            color: var(--primary);
+        }
+
+        /* --- News Section (Tin Tức) --- */
+        #news {
+            background-color: var(--bg-secondary);
+        }
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .news-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+            border-color: var(--primary);
+        }
+        .news-img {
+            height: 200px;
+            overflow: hidden;
+        }
+        .news-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .news-content {
+            padding: 25px;
+        }
+        .news-meta {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .news-content h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        .news-content p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+        .news-link {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* --- Contact Section (Liên Hệ) --- */
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.2fr 1.8fr;
+            gap: 50px;
+        }
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .contact-method {
+            display: flex;
+            gap: 20px;
+        }
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background-color: var(--dark);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] .contact-icon {
+            background-color: var(--primary);
+        }
+        .contact-text h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        .contact-text p {
+            color: var(--text-secondary);
+        }
+        .contact-form {
+            padding: 40px;
+            border-radius: 12px;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background-color: var(--dark);
+            color: #ffffff;
+            padding: 60px 5% 30px 5%;
+            font-size: 0.95rem;
+        }
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 50px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 40px;
+            margin-bottom: 30px;
+        }
+        .footer-about h3 {
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .footer-about p {
+            color: #aaaaaa;
+            margin-bottom: 25px;
+            max-width: 400px;
+        }
+        .footer-socials {
+            display: flex;
+            gap: 15px;
+        }
+        .footer-socials a {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255,255,255,0.05);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: var(--transition);
+        }
+        .footer-socials a:hover {
+            background-color: var(--primary);
+            color: #ffffff;
+            transform: translateY(-3px);
+        }
+        .footer-links h4 {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 8px;
+        }
+        .footer-links h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 30px;
+            height: 2px;
+            background-color: var(--primary);
+        }
+        .footer-links ul {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .footer-links a {
+            color: #aaaaaa;
+            transition: var(--transition);
+        }
+        .footer-links a:hover {
+            color: var(--primary);
+            padding-left: 5px;
+        }
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #666666;
+            font-size: 0.85rem;
+        }
+
+        /* --- Floating Chat Widget (ChatGPT Style) --- */
+        #chat-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        .chat-trigger {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(230,0,18,0.3);
+            transition: var(--transition);
+            border: none;
+        }
+        .chat-trigger:hover {
+            transform: scale(1.05) rotate(5deg);
+            background-color: var(--primary-hover);
+        }
+        .chat-window {
+            width: 400px;
+            height: 580px; /* Tăng nhẹ chiều cao để tối ưu form nhập */
+            border-radius: 16px;
+            bottom: 80px;
+            position: absolute;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(20px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        .chat-window.active {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+        .chat-header {
+            background-color: var(--dark);
+            color: #ffffff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-header-info i {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        .chat-header-info h4 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .chat-header-info span {
+            font-size: 0.75rem;
+            color: #00ff66;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .chat-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: var(--transition);
+        }
+        .chat-close:hover {
+            opacity: 1;
+        }
+        .chat-api-panel {
+            padding: 12px 15px;
+            background-color: rgba(0,0,0,0.05);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        [data-theme="dark"] .chat-api-panel {
+            background-color: rgba(255,255,255,0.02);
+        }
+        .api-input-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+        .chat-api-panel input {
+            flex-grow: 1;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        .chat-api-panel button {
+            padding: 6px 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: var(--bg-primary);
+        }
+        .chat-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .chat-bubble.user {
+            background-color: var(--primary);
+            color: #ffffff;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        .chat-bubble.ai {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            border: 1px solid var(--border-color);
+        }
+        .chat-bubble.system {
+            background-color: rgba(230,0,18,0.05);
+            color: var(--primary);
+            font-size: 0.8rem;
+            align-self: center;
+            max-width: 90%;
+            text-align: center;
+            border-radius: 6px;
+            border: 1px dashed rgba(230,0,18,0.2);
+        }
+        .chat-input-area {
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+            background-color: var(--glass-bg);
+        }
+        .chat-input-area input {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            font-size: 0.9rem;
+            outline: none;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        .chat-input-area button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        .chat-input-area button:hover {
+            background-color: var(--primary-hover);
+            transform: scale(1.05);
+        }
+
+        /* --- Back To Top Button --- */
+        #back-to-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--dark);
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 998;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        [data-theme="dark"] #back-to-top {
+            background-color: #222222;
+        }
+        #back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        #back-to-top:hover {
+            background-color: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        /* --- Toast Notifications --- */
+        #toast-container {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background-color: var(--dark);
+            color: #ffffff;
+            padding: 12px 25px;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: toastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), toastOut 0.3s 2.7s forwards;
+            border-left: 4px solid var(--primary);
+        }
+        @keyframes toastIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes toastOut {
+            to { transform: translateY(-20px); opacity: 0; visibility: hidden; }
+        }
+
+        /* --- Responsive Breakpoints --- */
+        @media (max-width: 1024px) {
+            .nav-menu {
+                gap: 20px;
+            }
+            .hero-content h1 {
+                font-size: 2.8rem;
+            }
+            .service-container, .calc-grid, .quote-container, .contact-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            .news-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu-btn {
+                display: flex;
+            }
+            .nav-menu {
+                position: fixed;
+                top: 80px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 80px);
+                background-color: var(--bg-primary);
+                flex-direction: column;
+                padding: 40px 0;
+                gap: 25px;
+                transition: var(--transition);
+                border-top: 1px solid var(--border-color);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            }
+            .nav-menu.active {
+                left: 0;
+            }
+            .hero-content h1 {
+                font-size: 2.2rem;
+            }
+            .hero-content p {
+                font-size: 1rem;
+            }
+            .btn {
+                padding: 12px 24px;
+                font-size: 0.95rem;
+                width: 100%;
+                justify-content: center;
+            }
+            .btn-outline {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            #chat-widget {
+                bottom: 20px;
+                right: 20px;
+            }
+            .chat-window {
+                width: calc(100vw - 40px);
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Animation -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">Luxury Car AC</div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container"></div>
+
+    <!-- Back To Top Button -->
+    <button id="back-to-top" title="Lên đầu trang">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- Header Navigation -->
+    <header class="glass-panel">
+        <div class="nav-container">
+            <a href="#home" class="logo">
+                <i class="fas fa-snowflake"></i> Luxury<span>Car AC</span>
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="#home" class="nav-link active">Trang chủ</a></li>
+                <li><a href="#services" class="nav-link">Dịch vụ úp nóc</a></li>
+                <li><a href="#calculators" class="nav-link">Tính toán công suất</a></li>
+                <li><a href="#quotation" class="nav-link">Báo giá</a></li>
+                <li><a href="#gallery" class="nav-link">Thư viện</a></li>
+                <li><a href="#news" class="nav-link">Tin tức</a></li>
+                <li><a href="#contact" class="nav-link">Liên hệ</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Đổi chế độ sáng/tối">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="menu-btn" id="menuToggle" title="Mở thực đơn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Home Hero Section -->
+    <section id="home">
+        <div class="hero-content fade-in">
+            <span class="hero-tag">Hệ Thống Điện Lạnh Ô Tô Đẳng Cấp</span>
+            <h1>Giải Pháp Máy Lạnh Điện Ô Tô Hiện Đại & Bền Bỉ</h1>
+            <p>Chuyên cung cấp, lắp đặt và sửa chữa các dòng máy lạnh úp nóc thông minh, hệ thống điện lạnh inverter 12V/24V cao cấp cho các dòng xe tải, xe khách, limousine.</p>
+            <div>
+                <a href="#services" class="btn"><i class="fas fa-tools"></i> Khám phá dịch vụ</a>
+                <a href="#contact" class="btn btn-outline"><i class="fas fa-phone-alt"></i> Liên hệ ngay</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section (Máy Lạnh Điện Úp Nóc) -->
+    <section id="services">
+        <div class="section-header fade-in">
+            <h2>Dịch Vụ Máy Lạnh Úp Nóc</h2>
+            <p>Giải pháp tối ưu không gian, làm lạnh siêu tốc, hoạt động độc lập không cần nổ máy động cơ cho các dòng xe thương mại.</p>
+        </div>
+        <div class="service-container">
+            <div class="service-img fade-in">
+                <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80" alt="Máy lạnh điện ô tô úp nóc">
+            </div>
+            <div class="service-features fade-in">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="feature-text">
+                        <h3>Lắp Đặt Hệ Thống Điện 12V / 24V Trọn Gói</h3>
+                        <p>Thiết kế hệ thống điện lạnh chạy độc lập bằng bình ắc quy, sử dụng lốc lạnh Inverter thông minh tối ưu điện năng.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-wind"></i></div>
+                    <div class="feature-text">
+                        <h3>Bảo Dưỡng Định Kỳ Dàn Nóng & Dàn Lạnh</h3>
+                        <p>Vệ sinh sâu, kiểm tra gas R134a, đo lường van tiết lưu, đảm bảo lưu lượng gió lạnh đạt hiệu suất tối đa.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-laptop-medical"></i></div>
+                    <div class="feature-text">
+                        <h3>Chẩn Đoán Lỗi Bằng Máy Công Nghệ Cao</h3>
+                        <p>Phát hiện nhanh các lỗi hệ thống mạch điều khiển, máy phát điện yếu hoặc hao nguồn ắc quy.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculators Section (Tính toán công suất & Ắc quy) -->
+    <section id="calculators">
+        <div class="section-header fade-in">
+            <h2>Công Cụ Tính Toán Kỹ Thuật</h2>
+            <p>Hỗ trợ kỹ thuật viên và khách hàng dễ dàng tính toán công suất tiêu thụ điện và thời gian sử dụng bình ắc quy tối ưu.</p>
+        </div>
+        <div class="calc-grid">
+            <!-- Công suất P = U * I -->
+            <div class="calc-card glass-panel fade-in">
+                <h3><i class="fas fa-bolt"></i> Tính Công Suất Điện (P = U × I)</h3>
+                <div class="form-group">
+                    <label for="voltageP">Điện áp hệ thống (U) - Volt</label>
+                    <select id="voltageP">
+                        <option value="12">12V (Xe du lịch / Xe tải nhỏ)</option>
+                        <option value="24">24V (Xe tải lớn / Xe khách)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="currentP">Cường độ dòng điện (I) - Ampere</label>
+                    <input type="number" id="currentP" placeholder="Ví dụ: 45" min="0" step="0.1">
+                </div>
+                <button class="btn calc-btn" onclick="calculatePower()"><i class="fas fa-calculator"></i> Tính Công Suất</button>
+                <div class="calc-result" id="resultP">
+                    <p>Công suất tiêu thụ: <span id="valP">0</span> Watt (W)</p>
+                </div>
+            </div>
+
+            <!-- Thời gian sử dụng ắc quy -->
+            <div class="calc-card glass-panel fade-in">
+                <h3><i class="fas fa-battery-three-quarters"></i> Thời Gian Sử Dụng Ắc Quy</h3>
+                <div class="form-group">
+                    <label for="batteryCapacity">Dung lượng bình ắc quy (Ah)</label>
+                    <input type="number" id="batteryCapacity" placeholder="Ví dụ: 100" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="loadCurrent">Dòng tiêu thụ của máy lạnh (A)</label>
+                    <input type="number" id="loadCurrent" placeholder="Ví dụ: 30" min="0" step="0.1">
+                </div>
+                <button class="btn calc-btn" onclick="calculateBatteryTime()"><i class="fas fa-history"></i> Tính Thời Gian</button>
+                <div class="calc-result" id="resultBattery">
+                    <p>Thời gian sử dụng lý thuyết: <span id="valBattery">0</span> Giờ (h)</p>
+                    <small style="color: var(--text-secondary); display:block; margin-top:5px;">* Khuyến cáo thực tế: Chỉ nên sử dụng 70-80% dung lượng bình để bảo vệ tuổi thọ ắc quy.</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quotation Section (Báo Giá LocalStorage) -->
+    <section id="quotation">
+        <div class="section-header fade-in">
+            <h2>Lập Báo Giá Dịch Vụ</h2>
+            <p>Tạo nhanh bảng báo giá sửa chữa, linh kiện vật tư máy lạnh. Dữ liệu tự động lưu lại trên trình duyệt của bạn.</p>
+        </div>
+        <div class="quote-container">
+            <div class="quote-form-panel glass-panel fade-in">
+                <h3 style="margin-bottom: 20px; text-transform: uppercase; font-size:1.2rem;">Thêm Linh Kiện / Dịch Vụ</h3>
+                <div class="form-group">
+                    <label for="itemName">Tên linh kiện / dịch vụ</label>
+                    <input type="text" id="itemName" placeholder="Ví dụ: Lốc lạnh Inverter 24V">
+                </div>
+                <div class="form-group">
+                    <label for="itemPrice">Đơn giá (VNĐ)</label>
+                    <input type="number" id="itemPrice" placeholder="Ví dụ: 4500000">
+                </div>
+                <div class="form-group">
+                    <label for="itemQty">Số lượng</label>
+                    <input type="number" id="itemQty" value="1" min="1">
+                </div>
+                <button class="btn calc-btn" onclick="addQuoteItem()"><i class="fas fa-plus"></i> Thêm Vào Bảng Giá</button>
+            </div>
+            
+            <div class="quote-list-panel glass-panel fade-in">
+                <h3>
+                    <span>Bảng Báo Giá Hiện Tại</span>
+                    <button class="clear-quotes-btn" onclick="clearQuotation()"><i class="fas fa-trash-alt"></i> Xóa tất cả</button>
+                </h3>
+                <div class="quote-table-wrapper">
+                    <table class="quote-table" id="quoteTable">
+                        <thead>
+                            <tr>
+                                <th>Tên mục</th>
+                                <th>Đơn giá</th>
+                                <th>SL</th>
+                                <th>Thành tiền</th>
+                                <th>Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quoteBody">
+                            <!-- JS renders items here -->
+                        </tbody>
+                    </table>
+                    <div id="emptyQuote" class="empty-quote-msg">Chưa có hạng mục nào được thêm vào báo giá.</div>
+                </div>
+                <div style="margin-top: 25px; text-align: right; font-weight: 800; font-size: 1.3rem; border-top: 2px solid var(--border-color); padding-top: 15px;">
+                    Tổng Cộng: <span id="quoteTotal" style="color: var(--primary);">0 VNĐ</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section (Thư Viện Hình Ảnh) -->
+    <section id="gallery">
+        <div class="section-header fade-in">
+            <h2>Thư Viện Hình Ảnh Thực Tế</h2>
+            <p>Hình ảnh các dự án đã hoàn thành, nâng cấp máy lạnh úp nóc. Bạn có thể tự tải lên hình ảnh công trình của mình.</p>
+        </div>
+        <div class="gallery-container">
+            <div class="upload-zone fade-in" onclick="document.getElementById('imageInput').click()">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Nhấp vào đây để tải ảnh dự án lên</p>
+                <span>Hỗ trợ ảnh dạng Base64 tự động lưu trữ cục bộ</span>
+                <input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">
+            </div>
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Sample / Uploaded Images render here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- News Section (Tin Tức) -->
+    <section id="news">
+        <div class="section-header fade-in">
+            <h2>Tin Tức & Kinh Nghiệm Kỹ Thuật</h2>
+            <p>Cập nhật xu hướng công nghệ điện lạnh ô tô mới nhất và các cẩm nang bảo dưỡng hệ thống hữu ích.</p>
+        </div>
+        <div class="news-grid">
+            <div class="news-card fade-in">
+                <div class="news-img">
+                    <img src="https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=600&q=80" alt="Gas R134a">
+                </div>
+                <div class="news-content">
+                    <div class="news-meta">Mẹo Kỹ Thuật</div>
+                    <h3>Tại sao hệ thống máy lạnh 12V/24V nên ưu tiên dùng Gas R134a chính hãng?</h3>
+                    <p>Gas kém chất lượng chứa tạp chất có thể phá hỏng lốc lạnh biến tần (Inverter) chỉ sau vài tháng vận hành liên tục.</p>
+                    <a href="#news" class="news-link">Đọc thêm <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="news-card fade-in">
+                <div class="news-img">
+                    <img src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=600&q=80" alt="Sửa chữa lốc lạnh">
+                </div>
+                <div class="news-content">
+                    <div class="news-meta">Hướng Dẫn</div>
+                    <h3>Dấu hiệu nhận biết van tiết lưu bị tắc nghẽn trên dòng máy lạnh úp nóc</h3>
+                    <p>Hiện tượng dàn lạnh bám tuyết, gió thổi ra không đều hoặc có tiếng rít nhỏ trong cabin là biểu hiện rõ nét của nghẹt van.</p>
+                    <a href="#news" class="news-link">Đọc thêm <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="news-card fade-in">
+                <div class="news-img">
+                    <img src="https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=600&q=80" alt="Bình ắc quy ô tô">
+                </div>
+                <div class="news-content">
+                    <div class="news-meta">Giải Pháp</div>
+                    <h3>Cách tính toán dung lượng bình ắc quy phù hợp với lốc lạnh Inverter</h3>
+                    <p>Đảm bảo máy phát điện nạp đủ điện cho hệ thống bình dự trữ khi xe chạy đường dài mà không gây quá tải cho máy phát.</p>
+                    <a href="#news" class="news-link">Đọc thêm <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+        <div class="section-header fade-in">
+            <h2>Liên Hệ Hệ Thống Luxury Car AC</h2>
+            <p>Gửi yêu cầu đặt lịch hẹn tư vấn kiểm tra hệ thống điều hòa ô tô hoặc nhận bảng giá đại lý chi tiết.</p>
+        </div>
+        <div class="contact-container">
+            <div class="contact-info fade-in">
+                <div class="contact-method">
+                    <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <div class="contact-text">
+                        <h4>Địa chỉ xưởng chính</h4>
+                        <p>Khu kỹ thuật ô tô cao cấp, Phường Phú Khương, Vĩnh Long, Việt Nam</p>
+                    </div>
+                </div>
+                <div class="contact-method">
+                    <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+                    <div class="contact-text">
+                        <h4>Hotline Hỗ Trợ Kỹ Thuật</h4>
+                        <p>+84 900 123 456 (A Linh - Điện lạnh ô tô)</p>
+                    </div>
+                </div>
+                <div class="contact-method">
+                    <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                    <div class="contact-text">
+                        <h4>Email hỗ trợ khách hàng</h4>
+                        <p>info@luxurycarac.vn</p>
+                    </div>
+                </div>
+            </div>
+            <div class="contact-form glass-panel fade-in">
+                <form id="infoContactForm" onsubmit="handleContactSubmit(event)">
+                    <div class="form-group">
+                        <label for="cName">Họ và tên khách hàng</label>
+                        <input type="text" id="cName" required placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="form-group">
+                        <label for="cPhone">Số điện thoại di động</label>
+                        <input type="tel" id="cPhone" required placeholder="0901234567">
+                    </div>
+                    <div class="form-group">
+                        <label for="cMessage">Nội dung tình trạng xe hoặc nhu cầu lắp đặt</label>
+                        <textarea id="cMessage" rows="4" placeholder="Ví dụ: Cần tư vấn lắp máy lạnh úp nóc 24V cho xe tải Hino..."></textarea>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%; justify-content: center;"><i class="fas fa-paper-plane"></i> Gửi Yêu Cầu Liên Hệ</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-about">
+                <h3><i class="fas fa-snowflake"></i> Luxury Car AC</h3>
+                <p>Đơn vị hàng đầu trong cung cấp giải pháp máy lạnh điện ô tô, máy lạnh úp nóc 12V/24V Inverter thông minh, cam kết độ bền và dịch vụ chuyên nghiệp hàng đầu.</p>
+                <div class="footer-socials">
+                    <a href="#home"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#home"><i class="fab fa-youtube"></i></a>
+                    <a href="#home"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Hạng Mục Dịch Vụ</h4>
+                <ul>
+                    <li><a href="#services">Máy lạnh úp nóc</a></li>
+                    <li><a href="#services">Sửa chữa điện 12V/24V</a></li>
+                    <li><a href="#services">Lốc lạnh Inverter</a></li>
+                    <li><a href="#services">Bơm gas R134a chuẩn</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Liên Kết Nhanh</h4>
+                <ul>
+                    <li><a href="#home">Trang chủ</a></li>
+                    <li><a href="#calculators">Tính công suất</a></li>
+                    <li><a href="#quotation">Báo giá dịch vụ</a></li>
+                    <li><a href="#gallery">Thư viện công trình</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Luxury Car AC - Hệ Thống Điện Lạnh Ô Tô Tiêu Chuẩn Cao. All rights reserved.</p>
+            <p>Thiết kế bởi Hệ Thống Tự Động Hóa Kỹ Thuật</p>
+        </div>
+    </footer>
+
+    <!-- ChatGPT-Style Floating Chat Gemini AI Widget -->
+    <div id="chat-widget">
+        <button class="chat-trigger" id="chatTrigger" title="Trợ lý AI chuyên gia điện lạnh">
+            <i class="fas fa-comments"></i>
+        </button>
+        <div class="chat-window glass-panel" id="chatWindow">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <i class="fas fa-robot"></i>
+                    <div>
+                        <h4>Gemini Chuyên Gia Điện Lạnh</h4>
+                        <span><i class="fas fa-circle" style="font-size: 0.6rem;"></i> Sẵn sàng hỗ trợ</span>
+                    </div>
+                </div>
+                <button class="chat-close" id="chatClose"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <!-- API Key & Model Input Config Panel (Đã được nâng cấp tối ưu linh hoạt) -->
+            <div class="chat-api-panel">
+                <div class="api-input-row">
+                    <input type="password" id="geminiApiKey" placeholder="Nhập Gemini API Key...">
+                    <button onclick="saveApiKey()">Lưu khóa</button>
+                </div>
+                <div class="api-input-row">
+                    <input type="text" id="geminiModel" placeholder="Tên mô hình (VD: gemini-1.5-flash)" value="gemini-1.5-flash">
+                    <button onclick="saveModelName()" style="background-color: var(--dark);">Đổi dòng máy</button>
+                </div>
+            </div>
+
+            <!-- Messages Stream View -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-bubble system">
+                    Xin chào! Tôi là Trợ lý AI chuyên sâu về Điện Lạnh Ô Tô. Tôi có kiến thức toàn diện về hệ thống điện 12V/24V, máy lạnh úp nóc, lốc lạnh Inverter, bình ắc quy, ga R134a, dàn nóng, dàn lạnh, van tiết lưu và chẩn đoán mã lỗi nâng cao. Vui lòng cấu hình API Key và chọn đúng tên mô hình (Model) ở trên để bắt đầu đặt câu hỏi!
+                </div>
+            </div>
+
+            <!-- Input Controls Area -->
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Nhập câu hỏi kỹ thuật tại đây..." onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()" id="sendChatBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Implementation Core Logic -->
+    <script>
+        // --- 1. Loading Animation Hide Handling ---
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+            }, 600);
+            
+            // Render basic UI items
+            initApp();
+        });
+
+        // --- 2. Global Dynamic States Init ---
+        function initApp() {
+            loadTheme();
+            renderQuotation();
+            loadGalleryImages();
+            initScrollEffects();
+        }
+
+        // --- 3. Dark/Light Theme Custom Configuration ---
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const targetTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', targetTheme);
+            localStorage.setItem('theme', targetTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            if (targetTheme === 'dark') {
+                icon.className = 'fas fa-sun';
+                showToast('Đã chuyển sang Chế độ Tối (Dark Mode)');
+            } else {
+                icon.className = 'fas fa-moon';
+                showToast('Đã chuyển sang Chế độ Sáng (Light Mode)');
+            }
+        });
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            const icon = themeToggle.querySelector('i');
+            icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // --- 4. Mobile Sticky Header Navigation ---
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+        
+        menuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            const icon = menuToggle.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        });
+
+        // Auto Close Menu on Mobile Nav Link Selection
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                const icon = menuToggle.querySelector('i');
+                icon.className = 'fas fa-bars';
+            });
+        });
+
+        // Sticky Header scroll changes
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+            
+            // Back to top visibility check
+            const btt = document.getElementById('back-to-top');
+            if (window.scrollY > 400) {
+                btt.classList.add('visible');
+            } else {
+                btt.classList.remove('visible');
+            }
+
+            // Scroll active navigation links tracking
+            trackActiveNavLink();
+        });
+
+        // Back to top click event
+        document.getElementById('back-to-top').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        function trackActiveNavLink() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let currentSectionId = 'home';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 120;
+                if (window.scrollY >= sectionTop) {
+                    currentSectionId = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${currentSectionId}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // --- 5. Scroll Smooth Fade In Lazy Effects ---
+        function initScrollEffects() {
+            const faders = document.querySelectorAll('.fade-in');
+            const appearOptions = {
+                threshold: 0.15,
+                rootMargin: "0px 0px -50px 0px"
+            };
+            
+            const appearOnScroll = new IntersectionObserver(function(entries, appearOnScroll) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('appear');
+                    appearOnScroll.unobserve(entry.target);
+                });
+            }, appearOptions);
+
+            faders.forEach(fader => appearOnScroll.observe(fader));
+        }
+
+        // --- 6. Toast System Utility ---
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
+            container.appendChild(toast);
+            
+            // Remove from DOM after transition completion automatically
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // --- 7. Technical Formulas Engine Core ---
+        function calculatePower() {
+            const U = parseFloat(document.getElementById('voltageP').value);
+            const I = parseFloat(document.getElementById('currentP').value);
+            
+            if (isNaN(I) || I <= 0) {
+                showToast('Vui lòng cung cấp cường độ dòng điện hợp lệ!');
+                return;
+            }
+
+            const P = U * I;
+            document.getElementById('valP').innerText = P.toLocaleString('vi-VN');
+            document.getElementById('resultP').style.display = 'block';
+            showToast('Đã tính toán xong công suất tiêu thụ.');
+        }
+
+        function calculateBatteryTime() {
+            const ah = parseFloat(document.getElementById('batteryCapacity').value);
+            const current = parseFloat(document.getElementById('loadCurrent').value);
+            
+            if (isNaN(ah) || ah <= 0 || isNaN(current) || current <= 0) {
+                showToast('Vui lòng nhập đầy đủ thông số dung lượng và dòng tiêu thụ!');
+                return;
+            }
+
+            const time = (ah / current).toFixed(2);
+            document.getElementById('valBattery').innerText = time;
+            document.getElementById('resultBattery').style.display = 'block';
+            showToast('Đã ước tính xong thời gian dùng bình.');
+        }
+
+        // --- 8. LocalStorage Quotation Management Dashboard ---
+        function getSavedQuotes() {
+            return JSON.parse(localStorage.getItem('luxury_quotes')) || [];
+        }
+
+        function saveQuotes(quotes) {
+            localStorage.setItem('luxury_quotes', JSON.stringify(quotes));
+        }
+
+        function addQuoteItem() {
+            const name = document.getElementById('itemName').value.trim();
+            const price = parseFloat(document.getElementById('itemPrice').value);
+            const qty = parseInt(document.getElementById('itemQty').value);
+
+            if (!name || isNaN(price) || price <= 0 || isNaN(qty) || qty <= 0) {
+                showToast('Vui lòng điền đúng tên hạng mục, đơn giá và số lượng!');
+                return;
+            }
+
+            const quotes = getSavedQuotes();
+            quotes.push({ id: Date.now(), name: name, price: price, qty: qty });
+            saveQuotes(quotes);
+            
+            // Clear inputs reset
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemQty').value = 1;
+            
+            renderQuotation();
+            showToast('Đã thêm thành công hạng mục vào báo giá.');
+        }
+
+        function removeQuoteItem(id) {
+            let quotes = getSavedQuotes();
+            quotes = quotes.filter(item => item.id !== id);
+            saveQuotes(quotes);
+            renderQuotation();
+            showToast('Đã loại bỏ hạng mục khỏi bảng giá.');
+        }
+
+        function clearQuotation() {
+            if(confirm("Bạn có chắc chắn muốn xóa toàn bộ bảng báo giá hiện tại?")) {
+                localStorage.removeItem('luxury_quotes');
+                renderQuotation();
+                showToast('Đã dọn dẹp sạch bảng báo giá.');
+            }
+        }
+
+        function renderQuotation() {
+            const quotes = getSavedQuotes();
+            const tbody = document.getElementById('quoteBody');
+            const emptyMsg = document.getElementById('emptyQuote');
+            const totalElement = document.getElementById('quoteTotal');
+            
+            tbody.innerHTML = '';
+            let total = 0;
+
+            if (quotes.length === 0) {
+                emptyMsg.style.display = 'block';
+            } else {
+                emptyMsg.style.display = 'none';
+                quotes.forEach(item => {
+                    const rowTotal = item.price * item.qty;
+                    total += rowTotal;
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.name}</td>
+                        <td>${item.price.toLocaleString('vi-VN')} đ</td>
+                        <td>${item.qty}</td>
+                        <td>${rowTotal.toLocaleString('vi-VN')} đ</td>
+                        <td>
+                            <button class="quote-action-btn" onclick="removeQuoteItem(${item.id})">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+            totalElement.innerText = total.toLocaleString('vi-VN') + ' VNĐ';
+        }
+
+        // --- 9. LocalStorage Custom Gallery Base64 Operations Engine ---
+        const sampleImages = [
+            "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=600&q=80",
+            "https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&w=600&q=80"
+        ];
+
+        function getGalleryImages() {
+            return JSON.parse(localStorage.getItem('luxury_gallery')) || [];
+        }
+
+        function saveGalleryImages(images) {
+            localStorage.setItem('luxury_gallery', JSON.stringify(images));
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Tệp tải lên không hợp lệ. Vui lòng chọn định dạng hình ảnh!');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Data = e.target.result;
+                const images = getGalleryImages();
+                images.unshift({ id: Date.now(), src: base64Data, timestamp: new Date().toLocaleDateString('vi-VN') });
+                
+                try {
+                    saveGalleryImages(images);
+                    loadGalleryImages();
+                    showToast('Đã tải lên và lưu trữ ảnh thành công!');
+                } catch (error) {
+                    showToast('Không thể lưu ảnh! Bộ nhớ LocalStorage của trình duyệt đã đầy.');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function deleteGalleryImage(id) {
+            let images = getGalleryImages();
+            images = images.filter(img => img.id !== id);
+            saveGalleryImages(images);
+            loadGalleryImages();
+            showToast('Đã xóa bỏ hình ảnh khỏi thư viện.');
+        }
+
+        function loadGalleryImages() {
+            const grid = document.getElementById('galleryGrid');
+            if(!grid) return;
+            grid.innerHTML = '';
+            
+            const localImages = getGalleryImages();
+            
+            // Render local user uploaded images first
+            localImages.forEach(img => {
+                const element = createGalleryDOMItem(img.src, img.id, `Tải lên: ${img.timestamp}`, true);
+                grid.appendChild(element);
+            });
+
+            // Render permanent preset sample images for visual appeal consistency
+            sampleImages.forEach((src, idx) => {
+                const element = createGalleryDOMItem(src, idx, 'Dự án hệ thống Luxury mẫu', false);
+                grid.appendChild(element);
+            });
+        }
+
+        function createGalleryDOMItem(src, id, title, isDeletable) {
+            const item = document.createElement('div');
+            item.className = 'gallery-item fade-in appear';
+            
+            let deleteBtnHtml = isDeletable ? 
+                `<button class="delete-img-btn" onclick="deleteGalleryImage(${id})" title="Xóa hình ảnh này">
+                    <i class="fas fa-trash-alt"></i>
+                 </button>` : '';
+
+            item.innerHTML = `
+                <img src="${src}" alt="Luxury AC Project">
+                <div class="gallery-overlay">
+                    <span>${title}</span>
+                    ${deleteBtnHtml}
+                </div>
+            `;
+            return item;
+        }
+
+        // --- 10. Forms Actions Response Interface ---
+        function handleContactSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('cName').value.trim();
+            showToast(`Cảm ơn ${name}! Chúng tôi đã tiếp nhận thông tin và sẽ gọi lại hỗ trợ ngay.`);
+            document.getElementById('infoContactForm').reset();
+        }
+
+        // --- 11. ChatGPT-Style Gemini AI Architecture Integrations ---
+        const chatTrigger = document.getElementById('chatTrigger');
+        const chatWindow = document.getElementById('chatWindow');
+        const chatClose = document.getElementById('chatClose');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+
+        // Khởi tạo và tự động load cấu hình Key + Model từ LocalStorage lên giao diện
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('gemini_api_key');
+            const savedModel = localStorage.getItem('gemini_model_name') || 'gemini-1.5-flash';
+            
+            if(savedKey) {
+                document.getElementById('geminiApiKey').value = savedKey;
+            }
+            document.getElementById('geminiModel').value = savedModel;
+        });
+
+        chatTrigger.addEventListener('click', () => {
+            chatWindow.classList.toggle('active');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+
+        chatClose.addEventListener('click', () => {
+            chatWindow.classList.remove('active');
+        });
+
+        function saveApiKey() {
+            const key = document.getElementById('geminiApiKey').value.trim();
+            if(!key) {
+                localStorage.removeItem('gemini_api_key');
+                showToast('Đã xóa khóa API lưu trữ.');
+            } else {
+                localStorage.setItem('gemini_api_key', key);
+                showToast('Đã lưu Gemini API Key mới thành công!');
+            }
+        }
+
+        function saveModelName() {
+            const model = document.getElementById('geminiModel').value.trim() || 'gemini-1.5-flash';
+            localStorage.setItem('gemini_model_name', model);
+            showToast(`Đã chuyển mục tiêu sang mô hình: ${model}`);
+        }
+
+        async function sendChatMessage() {
+            const prompt = chatInput.value.trim();
+            if(!prompt) return;
+
+            const apiKey = localStorage.getItem('gemini_api_key') || document.getElementById('geminiApiKey').value.trim();
+            const modelName = localStorage.getItem('gemini_model_name') || document.getElementById('geminiModel').value.trim() || 'gemini-1.5-flash';
+
+            if(!apiKey) {
+                appendChatBubble('Vui lòng điền và lưu cấu hình Gemini API Key chính xác trước khi đặt câu hỏi!', 'system');
+                return;
+            }
+
+            // Đẩy tin nhắn của người dùng lên màn hình chat
+            appendChatBubble(prompt, 'user');
+            chatInput.value = '';
+
+            // Đẩy hiệu ứng chờ của hệ thống AI lên màn hình chat
+            const loadingBubbleId = appendChatBubble(`Trợ lý đang phân tích dữ liệu qua mô hình ${modelName}...`, 'ai');
+
+            // Thiết lập Hệ thống Ma Trận Prompt chuyên ngành Điện lạnh ô tô
+            const systemContextInstructions = `
+                Bạn là một Trợ lý AI Chuyên gia Kỹ thuật Hệ thống Điện Lạnh Ô Tô Cao Cấp của thương hiệu Luxury Car AC.
+                Bạn có kiến thức sâu rộng về các lĩnh vực sau:
+                - Máy lạnh điện ô tô hệ thống nguồn 12V và 24V.
+                - Thiết bị máy lạnh điện úp nóc chuyên dùng cho xe tải, limousine, xe đầu kéo.
+                - Máy phát điện ô tô dòng cao, các loại bình ắc quy lưu trữ (Lead-Acid, AGM, Lithium).
+                - Các bộ phận cốt lõi: Lốc lạnh (Máy nén dòng Inverter/Biến tần điều khiển điện), dàn nóng giải nhiệt, dàn lạnh điều hòa cabin, van tiết lưu điện tử/cơ học.
+                - Các tiêu chuẩn kỹ thuật áp dụng môi chất làm lạnh Gas R134a.
+                - Khả năng đọc mã lỗi, chẩn đoán ban bệnh dòng điện điều khiển, tư vấn sửa chữa chi tiết các sự cố hỏng hóc thực tế.
+                
+                Hãy luôn phản hồi người dùng bằng phong cách chuyên nghiệp, chính xác, mạch lạc bằng Tiếng Việt. Tập trung sâu vào giải pháp kỹ thuật và tư vấn thiết thực.
+            `;
+
+            try {
+                // Endpoint v1 chuẩn tích hợp linh hoạt Model Name để loại bỏ lỗi 404
+                const targetUrl = `https://generativelanguage.googleapis.com/v1/models/${modelName}:generateContent?key=${apiKey}`;
+                
+                const response = await fetch(targetUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [
+                            {
+                                role: 'user',
+                                parts: [
+                                    { text: `${systemContextInstructions}\n\nCâu hỏi người dùng: ${prompt}` }
+                                ]
+                            }
+                        ]
+                    })
+                });
+
+                if(!response.ok) {
+                    throw new Error(`API Response Error Status Code: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // Trích xuất an toàn nội dung phản hồi từ dữ liệu JSON trả về
+                if(data.candidates && data.candidates[0].content && data.candidates[0].content.parts[0].text) {
+                    let aiResponseText = data.candidates[0].content.parts[0].text;
+                    // Cập nhật lại bong bóng chờ bằng nội dung trả lời thực tế của Gemini
+                    updateChatBubble(loadingBubbleId, aiResponseText);
+                } else {
+                    updateChatBubble(loadingBubbleId, "Không trích xuất được phản hồi phù hợp từ Gemini API.");
+                }
+
+            } catch(error) {
+                console.error(error);
+                updateChatBubble(loadingBubbleId, `Lỗi kết nối API: ${error.message}. Vui lòng kiểm tra lại tính chính xác của API Key hoặc Tên mô hình (Model Name).`);
+            }
+        }
+
+        function appendChatBubble(text, sender) {
+            const bubbleId = 'bubble_' + Date.now() + Math.random().toString(36).substr(2, 5);
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${sender}`;
+            bubble.id = bubbleId;
+            bubble.innerText = text;
+            chatMessages.appendChild(bubble);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return bubbleId;
+        }
+
+        function updateChatBubble(id, newText) {
+            const element = document.getElementById(id);
+            if(element) {
+                element.innerText = newText;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+    </script>
 </body>
 </html>
