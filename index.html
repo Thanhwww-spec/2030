@@ -233,7 +233,7 @@
     <canvas id="previewCanvas" width="720" height="1280"></canvas>
     <div id="emptyHint" class="empty-hint">
       Bấm <b>+ Video</b> để chọn 1 hoặc nhiều video.<br/>
-      Hỗ trợ cắt ghép, chèn chữ, logo, nhạc nền & xuất file ngay trên máy.
+      Hỗ trợ cắt ghép, chèn chữ, logo, nhạc nền & lưu trực tiếp về máy.
     </div>
   </div>
 
@@ -413,7 +413,7 @@
     const bgmAudio = $('bgmAudio');
     const statusBar = $('statusBar');
 
-    let clips = []; // { id, name, url, duration, width, height, start, end }
+    let clips = [];
     let activeClipIdx = -1;
     let isPlaying = false;
     let isExporting = false;
@@ -433,7 +433,6 @@
       });
     });
 
-    // Helper: filter string
     function getFilterString() {
       const b = $('fBright').value;
       const c = $('fContrast').value;
@@ -443,7 +442,6 @@
       return str;
     }
 
-    // Load multiple videos
     $('videoInput').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
@@ -545,7 +543,6 @@
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, cw, ch);
 
-      // Background blur if ratio mismatch
       const scaleContain = Math.min(cw / vw, ch / vh);
       const dw = vw * scaleContain, dh = vh * scaleContain;
       const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
@@ -563,7 +560,6 @@
       ctx.drawImage(video, dx, dy, dw, dh);
       ctx.restore();
 
-      // Logo / Sticker
       if (logoImg) {
         const size = parseInt($('logoSize').value, 10) || 140;
         const aspect = logoImg.width / (logoImg.height || 1);
@@ -579,7 +575,6 @@
         ctx.drawImage(logoImg, lx, ly, lw, lh);
       }
 
-      // Text Overlay
       const text = $('overlayText').value.trim();
       if (text) {
         const size = parseInt($('textSize').value, 10) || 44;
@@ -680,7 +675,6 @@
       video.playbackRate = parseFloat($('speedSelect').value);
     });
 
-    // Trim & clip actions
     function syncTrim() {
       const c = clips[activeClipIdx];
       if (!c) return;
@@ -727,7 +721,6 @@
       selectClip(Math.min(activeClipIdx, clips.length - 1));
     });
 
-    // Ratio
     document.querySelectorAll('#ratioChips .chip').forEach(chip => {
       chip.addEventListener('click', () => {
         document.querySelectorAll('#ratioChips .chip').forEach(c => c.classList.remove('active'));
@@ -738,12 +731,10 @@
     });
     $('bgMode').addEventListener('change', drawFrame);
 
-    // Text live redraw
     ['overlayText', 'textColor', 'textSize', 'textPos', 'textBgCheck'].forEach(id => {
       $(id).addEventListener('input', drawFrame);
     });
 
-    // Logo
     $('logoInput').addEventListener('change', (e) => {
       const f = e.target.files[0];
       if (!f) return;
@@ -755,7 +746,6 @@
     $('logoSize').addEventListener('input', () => { $('logoSizeVal').textContent = $('logoSize').value + 'px'; drawFrame(); });
     $('logoPos').addEventListener('change', drawFrame);
 
-    // Filter presets
     const presets = {
       normal: { b: 100, c: 100, s: 100, sp: 0 },
       bright: { b: 120, c: 108, s: 105, sp: 0 },
@@ -779,7 +769,6 @@
       $(id).addEventListener('input', () => { $(lbl).textContent = $(id).value + '%'; drawFrame(); });
     });
 
-    // Audio
     $('origVol').addEventListener('input', () => {
       const v = parseFloat($('origVol').value);
       video.volume = v;
@@ -801,7 +790,7 @@
       $('bgmVolVal').textContent = Math.round(v * 100) + '%';
     });
 
-    // Export all clips sequentially
+    // Export all clips sequentially & save directly to device (APK or Browser)
     $('exportBtn').addEventListener('click', async () => {
       if (isExporting || !clips.length) return;
       pauseAll();
@@ -831,18 +820,49 @@
       const chunks = [];
       const recorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm' });
       recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         const blob = new Blob(chunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `mini-capcut-pro-${Date.now()}.webm`;
-        a.click();
+        const fileName = `mini-capcut-pro-${Date.now()}.webm`;
         bgmAudio.pause();
+
+        if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+          try {
+            statusBar.textContent = 'Đang lưu video vào bộ nhớ máy...';
+            const base64Data = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result.split(',')[1]);
+              reader.onerror = reject;
+              reader.readAsDataURL(blob);
+            });
+
+            const Filesystem = window.Capacitor.Plugins.Filesystem;
+            if (Filesystem.requestPermissions) {
+              await Filesystem.requestPermissions().catch(() => {});
+            }
+            await Filesystem.writeFile({
+              path: fileName,
+              data: base64Data,
+              directory: 'DOCUMENTS',
+              recursive: true
+            });
+            statusBar.textContent = `Đã lưu thành công: Documents/${fileName}`;
+            alert(`Đã lưu video thành công!\nTên file: ${fileName}\nVị trí: Bộ nhớ máy -> Documents`);
+          } catch (err) {
+            statusBar.textContent = 'Lỗi khi lưu file: ' + (err.message || err);
+            alert('Không lưu được file trong APK: ' + (err.message || err));
+          }
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.click();
+          statusBar.textContent = `Xuất xong! Đã tải về: ${fileName}`;
+        }
+
         isExporting = false;
         $('exportBtn').disabled = false;
         $('playBtn').disabled = false;
-        statusBar.textContent = 'Xuất xong! File .webm đã được tải về máy.';
       };
 
       recorder.start();
