@@ -3,991 +3,883 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Sổ Công Nợ" />
-  <title>Sổ Theo Dõi Tiền & Công Nợ</title>
+  <title>Mini CapCut Pro</title>
   <style>
     :root {
-      --bg: #f4f6f8;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --primary: #2563eb;
-      --danger: #dc2626;
-      --success: #059669;
-      --border: #d1d5db;
-      --row-yellow: #ffff00;
-      --row-orange: #ffe4b5;
-      --name-red: #dc2626;
+      --bg: #0c0c0f;
+      --panel: #16161b;
+      --panel-2: #1f1f26;
+      --border: #2c2c36;
+      --accent: #00e5ff;
+      --danger: #ff4d6d;
+      --text: #f3f3f7;
+      --muted: #9898a6;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
-    }
-
-    /* Lock Screen */
-    #lockScreen {
-      position: fixed;
-      inset: 0;
-      background: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
     }
-
-    .lock-card {
-      background: #fff;
-      width: 100%;
-      max-width: 340px;
-      border-radius: 16px;
-      padding: 26px 20px;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-    }
-
-    .lock-icon {
-      font-size: 2.5rem;
-      margin-bottom: 8px;
-    }
-
-    .lock-card h2 {
-      margin: 0 0 6px;
-      font-size: 1.25rem;
-      color: #111827;
-    }
-
-    .lock-card p {
-      margin: 0 0 18px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .lock-input {
-      width: 100%;
-      padding: 12px;
-      font-size: 1.15rem;
-      text-align: center;
-      letter-spacing: 3px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      outline: none;
-      margin-bottom: 12px;
-    }
-
-    .lock-input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
-
-    .lock-error {
-      color: var(--danger);
-      font-size: 0.85rem;
-      font-weight: 600;
-      min-height: 20px;
-      margin-bottom: 8px;
-    }
-
-    #appContent {
-      display: none;
-    }
-
     header {
-      background: var(--card);
-      border-bottom: 1px solid #e5e7eb;
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-    }
-
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
+      height: 48px;
+      padding: 0 10px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
-
-    h1 {
-      font-size: 1.15rem;
-      margin: 0;
-      color: #111827;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 10px;
+      background: rgba(0,229,255,0.15);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
     }
-
-    .header-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      border: none;
+    .btn {
+      background: #282832;
+      color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 0.85rem;
+      padding: 6px 10px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      transition: opacity 0.15s, transform 0.08s;
+      gap: 4px;
     }
+    .btn-primary { background: var(--accent); color: #001418; border: none; }
+    .btn-danger { background: rgba(255,77,109,0.15); color: var(--danger); border-color: rgba(255,77,109,0.35); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    button:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-dark { background: #111827; color: #fff; }
-    .w-full { width: 100%; padding: 11px; font-size: 0.95rem; }
-
-    .container {
-      max-width: 960px;
-      margin: 14px auto;
-      padding: 0 12px;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 600px) {
-      .summary-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-      .summary-card.count-card {
-        grid-column: span 2;
-      }
-    }
-
-    .summary-card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 12px 14px;
-      border: 1px solid #e5e7eb;
-    }
-
-    .summary-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    .summary-value {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin-top: 4px;
-      color: #111827;
-    }
-
-    .summary-value.principal { color: #1d4ed8; }
-    .summary-value.interest { color: #d97706; }
-
-    .controls {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 12px;
-      border: 1px solid #e5e7eb;
-      margin-bottom: 14px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .search-box {
+    .preview-area {
       flex: 1;
-      min-width: 180px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .filter-group {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .filter-chip {
-      padding: 7px 11px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    .filter-chip.active {
-      background: #111827;
-      color: #fff;
-      border-color: #111827;
-    }
-
-    .dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.25);
-    }
-    .dot.yellow { background: var(--row-yellow); }
-    .dot.orange { background: var(--row-orange); }
-
-    .table-wrap {
-      background: var(--card);
-      border-radius: 12px;
-      border: 2px solid #111827;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 480px;
-    }
-
-    th, td {
-      border: 1px solid #1f2937;
-      padding: 10px 8px;
-      text-align: center;
-      font-size: 0.95rem;
-    }
-
-    thead th {
-      background: var(--row-yellow);
-      color: var(--name-red);
-      font-weight: 800;
-      text-transform: uppercase;
-      font-size: 0.88rem;
-    }
-
-    tbody tr { cursor: pointer; }
-    tbody tr:hover { filter: brightness(0.96); }
-    tr.group-yellow { background: var(--row-yellow); }
-    tr.group-orange { background: var(--row-orange); }
-
-    td.col-name {
-      color: var(--name-red);
-      font-weight: 700;
-      text-align: left;
-      padding-left: 12px;
-    }
-
-    td.col-date { font-weight: 700; color: #111827; }
-
-    td.col-money {
-      font-weight: 700;
-      text-align: right;
-      padding-right: 12px;
-      font-variant-numeric: tabular-nums;
-      color: #111827;
-    }
-
-    tfoot td {
-      background: var(--row-yellow);
-      font-weight: 800;
-      font-size: 1rem;
-      border-top: 2px solid #111827;
-    }
-
-    tfoot td.total-label {
-      color: var(--name-red);
-      text-align: left;
-      padding-left: 12px;
-    }
-
-    tfoot td.total-num {
-      text-align: right;
-      padding-right: 12px;
-      color: #111827;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--muted);
-      font-style: italic;
-    }
-
-    .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-align: center;
-      margin-top: 10px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      position: relative;
+      background: #000;
+      overflow: hidden;
+      min-height: 180px;
+      padding: 6px;
     }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: #fff;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    canvas#previewCanvas {
+      max-width: 100%;
+      max-height: 100%;
+      background: #000;
+      border-radius: 4px;
+      box-shadow: 0 0 18px rgba(0,0,0,0.8);
     }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-header h2 { margin: 0; font-size: 1.1rem; }
-
-    .close-btn {
-      background: transparent;
+    .empty-hint {
+      position: absolute;
+      text-align: center;
       color: var(--muted);
-      font-size: 1.3rem;
-      padding: 4px 8px;
+      font-size: 13px;
+      padding: 16px;
+      line-height: 1.5;
     }
 
-    .form-group { margin-bottom: 12px; }
-
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: #374151;
+    .controls-bar {
+      height: 40px;
+      padding: 0 10px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
     }
+    .time-label { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    .form-group input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 1rem;
-      outline: none;
+    .timeline-box {
+      padding: 6px 10px;
+      background: #121216;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
-
-    .pct-buttons {
+    .clip-strip {
       display: flex;
       gap: 6px;
-      margin-top: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 4px;
     }
-
-    .pct-btn {
-      background: #f3f4f6;
-      color: #111827;
-      border: 1px solid #d1d5db;
-      padding: 5px 10px;
-      font-size: 0.8rem;
+    .clip-strip::-webkit-scrollbar { height: 4px; }
+    .clip-strip::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    .clip-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
       border-radius: 6px;
-    }
-
-    .color-options { display: flex; gap: 10px; }
-
-    .color-option {
-      flex: 1;
-      padding: 10px;
-      border-radius: 8px;
-      border: 2px solid transparent;
+      padding: 4px 8px;
+      font-size: 11px;
+      white-space: nowrap;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .clip-item.active {
+      border-color: var(--accent);
+      background: rgba(0,229,255,0.12);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+    #statusBar {
+      font-size: 11px;
+      color: var(--accent);
       text-align: center;
-      font-weight: 700;
-      font-size: 0.88rem;
+      min-height: 14px;
+      margin-top: 2px;
     }
 
-    .color-option.yellow { background: var(--row-yellow); border-color: #d4b106; }
-    .color-option.orange { background: var(--row-orange); border-color: #e6a23c; }
-    .color-option.selected { border-color: #111827; box-shadow: 0 0 0 2px #2563eb; }
-
-    .modal-footer {
+    .tool-tabs {
       display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 16px;
+      overflow-x: auto;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
-
-    .modal-footer-right {
+    .tool-tabs button {
+      flex: 1;
+      min-width: 62px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .tool-tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .tool-panel {
+      height: 175px;
+      background: var(--panel);
+      padding: 10px 12px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .row {
       display: flex;
       gap: 8px;
-      margin-left: auto;
+      align-items: center;
+      margin-bottom: 8px;
     }
-
-    #csvFileInput { display: none; }
+    .row label { font-size: 12px; color: var(--muted); min-width: 72px; flex-shrink: 0; }
+    .val-tag { font-size: 11px; color: var(--accent); min-width: 34px; text-align: right; }
+    input[type="text"], input[type="number"], select {
+      flex: 1;
+      background: #0c0c0f;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      min-width: 0;
+    }
+    input[type="color"] {
+      width: 34px;
+      height: 28px;
+      border: none;
+      background: none;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip {
+      background: #24242e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 14px;
+      font-size: 11px;
+    }
+    .chip.active { background: var(--accent); color: #001418; border-color: var(--accent); font-weight: 700; }
   </style>
 </head>
 <body>
+  <header>
+    <div class="brand">Mini <span>CapCut</span> <span class="badge">PRO</span></div>
+    <div style="display:flex; gap:6px;">
+      <label class="btn">
+        + Video
+        <input id="videoInput" type="file" accept="video/*" multiple hidden />
+      </label>
+      <button id="exportBtn" class="btn btn-primary" disabled>Xuất</button>
+    </div>
+  </header>
 
-  <!-- Màn hình khóa mật khẩu -->
-  <div id="lockScreen">
-    <div class="lock-card">
-      <div class="lock-icon">🔒</div>
-      <h2>Sổ Theo Dõi Tiền</h2>
-      <p>Nhập mật khẩu để xem dữ liệu</p>
-      <form onsubmit="unlockApp(event)">
-        <input type="password" inputmode="numeric" id="lockPasswordInput" class="lock-input" placeholder="••••" autocomplete="off" required />
-        <div class="lock-error" id="lockError"></div>
-        <button type="submit" class="btn-primary w-full">Mở khóa</button>
-      </form>
+  <div class="preview-area">
+    <canvas id="previewCanvas" width="720" height="1280"></canvas>
+    <div id="emptyHint" class="empty-hint">
+      Bấm <b>+ Video</b> để chọn 1 hoặc nhiều video.<br/>
+      Hỗ trợ cắt ghép, chèn chữ, logo, nhạc nền & xuất file ngay trên máy.
     </div>
   </div>
 
-  <!-- Nội dung chính -->
-  <div id="appContent">
-    <header>
-      <div class="header-inner">
-        <h1>📒 Sổ Theo Dõi Tiền</h1>
-        <div class="header-actions">
-          <button class="btn-outline" onclick="openChangePassModal()">🔑 Đổi MK</button>
-          <button class="btn-outline" onclick="lockApp()">🔒 Khóa</button>
-          <button class="btn-outline" onclick="document.getElementById('csvFileInput').click()">📥 Nhập CSV</button>
-          <input type="file" id="csvFileInput" accept=".csv" onchange="importCSV(event)" />
-          <button class="btn-success" onclick="exportCSV()">📤 Xuất Excel</button>
-          <button class="btn-primary" onclick="openAddModal()">+ Thêm khoản</button>
-        </div>
-      </div>
-    </header>
+  <div class="controls-bar">
+    <button id="playBtn" class="btn" disabled>▶ Phát</button>
+    <div class="time-label"><span id="curTime">0.0</span>s / <span id="durTime">0.0</span>s</div>
+    <select id="speedSelect" style="max-width:70px;">
+      <option value="0.5">0.5x</option>
+      <option value="0.75">0.75x</option>
+      <option value="1" selected>1.0x</option>
+      <option value="1.25">1.25x</option>
+      <option value="1.5">1.5x</option>
+      <option value="2">2.0x</option>
+    </select>
+  </div>
 
-    <div class="container">
-      <div class="summary-grid">
-        <div class="summary-card">
-          <div class="summary-label">Tổng Tiền Gốc</div>
-          <div class="summary-value principal" id="sumPrincipal">0</div>
-        </div>
-        <div class="summary-card">
-          <div class="summary-label">Tổng Lãi / Đóng</div>
-          <div class="summary-value interest" id="sumInterest">0</div>
-        </div>
-        <div class="summary-card count-card">
-          <div class="summary-label">Số khoản đang lọc</div>
-          <div class="summary-value" id="countRows">0 khoản</div>
-        </div>
-      </div>
+  <div class="timeline-box">
+    <div id="clipStrip" class="clip-strip"></div>
+    <input id="seekSlider" type="range" min="0" max="0" step="0.05" value="0" disabled />
+    <div id="statusBar"></div>
+  </div>
 
-      <div class="controls">
-        <div class="search-box">
-          <input type="text" id="searchInput" placeholder="🔍 Tìm theo tên (vd: Bình, Hoang, Thao...)" oninput="renderTable()" />
-        </div>
-        <div class="filter-group">
-          <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">Tất cả</button>
-          <button class="filter-chip" data-filter="yellow" onclick="setFilter('yellow')">
-            <span class="dot yellow"></span> Vàng tươi
-          </button>
-          <button class="filter-chip" data-filter="orange" onclick="setFilter('orange')">
-            <span class="dot orange"></span> Cam nhạt
-          </button>
-        </div>
-      </div>
+  <div class="tool-tabs">
+    <button class="active" data-tab="clip">✂ Clip</button>
+    <button data-tab="ratio">📐 Tỉ lệ</button>
+    <button data-tab="text">T Chữ</button>
+    <button data-tab="sticker">🖼 Logo</button>
+    <button data-tab="filter">🎨 Màu</button>
+    <button data-tab="audio">🎵 Nhạc</button>
+  </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 30%;">TÊN</th>
-              <th style="width: 22%;">NGÀY</th>
-              <th style="width: 25%;">TIỀN GỐC</th>
-              <th style="width: 23%;">TIỀN LÃI / PHÍ</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody"></tbody>
-          <tfoot>
-            <tr>
-              <td class="total-label" colspan="2">TỔNG CỘNG</td>
-              <td class="total-num" id="footPrincipal">0</td>
-              <td class="total-num" id="footInterest">0</td>
-            </tr>
-          </tfoot>
-        </table>
+  <div class="tool-panel">
+    <!-- TAB CLIP -->
+    <div id="tab-clip" class="tab-content active">
+      <div class="row">
+        <label>Bắt đầu (s)</label>
+        <input id="trimStart" type="number" min="0" step="0.1" value="0" />
+        <button id="setStartBtn" class="btn">Lấy</button>
       </div>
+      <div class="row">
+        <label>Kết thúc (s)</label>
+        <input id="trimEnd" type="number" min="0" step="0.1" value="0" />
+        <button id="setEndBtn" class="btn">Lấy</button>
+      </div>
+      <div class="row" style="justify-content:space-between; margin-top:10px;">
+        <div style="display:flex; gap:6px;">
+          <button id="moveLeftBtn" class="btn">◀ Lên trước</button>
+          <button id="moveRightBtn" class="btn">Ra sau ▶</button>
+        </div>
+        <button id="deleteClipBtn" class="btn btn-danger">Xóa clip</button>
+      </div>
+    </div>
 
-      <div class="hint">💡 Bấm vào dòng bất kỳ để sửa hoặc xóa (cần nhập mật khẩu xác nhận).</div>
+    <!-- TAB RATIO -->
+    <div id="tab-ratio" class="tab-content">
+      <div class="chips" id="ratioChips">
+        <button class="chip active" data-ratio="orig">Gốc</button>
+        <button class="chip" data-ratio="9:16">9:16 (TikTok)</button>
+        <button class="chip" data-ratio="16:9">16:9 (YouTube)</button>
+        <button class="chip" data-ratio="1:1">1:1 (Vuông)</button>
+      </div>
+      <div class="row">
+        <label>Nền khung</label>
+        <select id="bgMode">
+          <option value="black">Nền đen</option>
+          <option value="blur" selected>Nền mờ (Blur)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB TEXT -->
+    <div id="tab-text" class="tab-content">
+      <div class="row">
+        <label>Nội dung</label>
+        <input id="overlayText" type="text" placeholder="Nhập phụ đề / tiêu đề..." />
+      </div>
+      <div class="row">
+        <label>Màu & Cỡ</label>
+        <input id="textColor" type="color" value="#ffffff" />
+        <input id="textSize" type="range" min="18" max="96" value="44" />
+      </div>
+      <div class="row">
+        <label>Vị trí</label>
+        <select id="textPos">
+          <option value="top">Phía trên</option>
+          <option value="middle">Ở giữa</option>
+          <option value="bottom" selected>Phía dưới</option>
+        </select>
+        <label style="min-width:44px; text-align:right;">Hộp nền</label>
+        <input id="textBgCheck" type="checkbox" />
+      </div>
+    </div>
+
+    <!-- TAB STICKER / LOGO -->
+    <div id="tab-sticker" class="tab-content">
+      <div class="row">
+        <label class="btn" style="flex:1;">
+          + Chọn ảnh / Logo PNG
+          <input id="logoInput" type="file" accept="image/*" hidden />
+        </label>
+        <button id="clearLogoBtn" class="btn btn-danger">Xóa</button>
+      </div>
+      <div class="row">
+        <label>Kích thước</label>
+        <input id="logoSize" type="range" min="50" max="360" value="140" />
+        <span id="logoSizeVal" class="val-tag">140px</span>
+      </div>
+      <div class="row">
+        <label>Góc hiển thị</label>
+        <select id="logoPos">
+          <option value="tr" selected>Trên - Phải</option>
+          <option value="tl">Trên - Trái</option>
+          <option value="br">Dưới - Phải</option>
+          <option value="bl">Dưới - Trái</option>
+          <option value="center">Chính giữa</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB FILTER / COLOR -->
+    <div id="tab-filter" class="tab-content">
+      <div class="chips" id="filterChips">
+        <button class="chip active" data-preset="normal">Gốc</button>
+        <button class="chip" data-preset="bright">Sáng</button>
+        <button class="chip" data-preset="cinema">Điện ảnh</button>
+        <button class="chip" data-preset="bw">Đen trắng</button>
+        <button class="chip" data-preset="vintage">Ấm</button>
+      </div>
+      <div class="row">
+        <label>Độ sáng</label>
+        <input id="fBright" type="range" min="50" max="160" value="100" />
+        <span id="fBrightVal" class="val-tag">100%</span>
+      </div>
+      <div class="row">
+        <label>Tương phản</label>
+        <input id="fContrast" type="range" min="50" max="180" value="100" />
+        <span id="fContrastVal" class="val-tag">100%</span>
+      </div>
+      <div class="row">
+        <label>Bão hòa màu</label>
+        <input id="fSat" type="range" min="0" max="200" value="100" />
+        <span id="fSatVal" class="val-tag">100%</span>
+      </div>
+    </div>
+
+    <!-- TAB AUDIO -->
+    <div id="tab-audio" class="tab-content">
+      <div class="row">
+        <label>Âm lượng gốc</label>
+        <input id="origVol" type="range" min="0" max="1" step="0.05" value="1" />
+        <span id="origVolVal" class="val-tag">100%</span>
+      </div>
+      <div class="row">
+        <label class="btn" style="flex:1;">
+          + Thêm nhạc nền (MP3/WAV)
+          <input id="bgmInput" type="file" accept="audio/*" hidden />
+        </label>
+        <button id="clearBgmBtn" class="btn btn-danger">Xóa</button>
+      </div>
+      <div class="row">
+        <label>Âm lượng nhạc</label>
+        <input id="bgmVol" type="range" min="0" max="1" step="0.05" value="0.5" />
+        <span id="bgmVolVal" class="val-tag">50%</span>
+      </div>
+      <div id="bgmName" style="font-size:11px; color:var(--muted);">Chưa chọn nhạc nền</div>
     </div>
   </div>
 
-  <!-- Modal Thêm / Sửa -->
-  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target.id==='modalBackdrop') closeModal()">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 id="modalTitle">Thêm khoản mới</h2>
-        <button class="close-btn" onclick="closeModal()">✕</button>
-      </div>
-      <form onsubmit="requestSaveEntry(event)">
-        <input type="hidden" id="entryId" />
-
-        <div class="form-group">
-          <label for="inputName">Tên (Cột A)</label>
-          <input type="text" id="inputName" required placeholder="Vd: Bình (thọ)" />
-        </div>
-
-        <div class="form-group">
-          <label for="inputDate">Ngày (Cột B) - tự điền ngày hôm nay</label>
-          <input type="text" id="inputDate" required placeholder="Vd: 18/12/2026" />
-        </div>
-
-        <div class="form-group">
-          <label for="inputPrincipal">Tiền gốc (Cột C)</label>
-          <input type="text" inputmode="numeric" id="inputPrincipal" required placeholder="Vd: 2.000.000" oninput="formatMoneyInput(this)" />
-        </div>
-
-        <div class="form-group">
-          <label for="inputInterest">Tiền lãi / Phí (Cột D)</label>
-          <input type="text" inputmode="numeric" id="inputInterest" required placeholder="Vd: 300.000" oninput="formatMoneyInput(this)" />
-          <div class="pct-buttons">
-            <button type="button" class="pct-btn" onclick="applyPercent(10)">10%</button>
-            <button type="button" class="pct-btn" onclick="applyPercent(15)">15%</button>
-            <button type="button" class="pct-btn" onclick="applyPercent(20)">20%</button>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Phân nhóm màu dòng</label>
-          <div class="color-options">
-            <div class="color-option yellow selected" id="optYellow" onclick="selectGroup('yellow')">🟡 Vàng tươi</div>
-            <div class="color-option orange" id="optOrange" onclick="selectGroup('orange')">🟠 Cam nhạt</div>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn-danger" id="deleteBtn" style="display:none;" onclick="requestDeleteEntry()">🗑 Xóa</button>
-          <div class="modal-footer-right">
-            <button type="button" class="btn-outline" onclick="closeModal()">Hủy</button>
-            <button type="submit" class="btn-primary">Lưu</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal xác nhận mật khẩu khi Sửa / Xóa / Thêm -->
-  <div class="modal-backdrop" id="authModal" onclick="if(event.target.id==='authModal') closeAuthModal()">
-    <div class="modal" style="max-width: 340px;">
-      <div class="modal-header">
-        <h2 id="authTitle">Xác nhận mật khẩu</h2>
-        <button class="close-btn" onclick="closeAuthModal()">✕</button>
-      </div>
-      <form onsubmit="confirmAuthAction(event)">
-        <div class="form-group">
-          <label for="authPasswordInput">Nhập mật khẩu để thực hiện thao tác:</label>
-          <input type="password" inputmode="numeric" id="authPasswordInput" class="lock-input" style="margin-bottom:4px;" required />
-          <div class="lock-error" id="authError"></div>
-        </div>
-        <div class="modal-footer-right" style="justify-content:flex-end;">
-          <button type="button" class="btn-outline" onclick="closeAuthModal()">Hủy</button>
-          <button type="submit" class="btn-dark">Xác nhận</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Đổi mật khẩu -->
-  <div class="modal-backdrop" id="changePassModal" onclick="if(event.target.id==='changePassModal') closeChangePassModal()">
-    <div class="modal" style="max-width: 360px;">
-      <div class="modal-header">
-        <h2>Đổi mật khẩu</h2>
-        <button class="close-btn" onclick="closeChangePassModal()">✕</button>
-      </div>
-      <form onsubmit="saveNewPassword(event)">
-        <div class="form-group">
-          <label for="oldPass">Mật khẩu hiện tại</label>
-          <input type="password" inputmode="numeric" id="oldPass" required />
-        </div>
-        <div class="form-group">
-          <label for="newPass">Mật khẩu mới</label>
-          <input type="password" inputmode="numeric" id="newPass" required />
-        </div>
-        <div class="lock-error" id="changePassError"></div>
-        <div class="modal-footer-right" style="justify-content:flex-end;">
-          <button type="button" class="btn-outline" onclick="closeChangePassModal()">Hủy</button>
-          <button type="submit" class="btn-primary">Lưu mật khẩu</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  <video id="hiddenVideo" playsinline crossorigin="anonymous" style="display:none;"></video>
+  <audio id="bgmAudio" loop crossorigin="anonymous" style="display:none;"></audio>
 
   <script>
-    const STORAGE_KEY = 'so_theo_doi_tien_v1';
-    const PASS_KEY = 'so_theo_doi_tien_pass';
-    const DEFAULT_PASS = '1234';
+    const $ = id => document.getElementById(id);
+    const canvas = $('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const video = $('hiddenVideo');
+    const bgmAudio = $('bgmAudio');
+    const statusBar = $('statusBar');
 
-    const DEFAULT_DATA = [
-      { id: 1, name: 'Thao', date: '22/06/2026', principal: 6000000, interest: 600000, group: 'orange' },
-      { id: 2, name: 'ĐỨC', date: '12/11/2024', principal: 1000000, interest: 100000, group: 'orange' },
-      { id: 3, name: 'Thành', date: '3-19 Tây', principal: 3000000, interest: 600000, group: 'orange' },
-      { id: 4, name: 'Hoang', date: '13/3', principal: 2000000, interest: 400000, group: 'orange' },
-      { id: 5, name: 'Hoang', date: '16/07/2026', principal: 2000000, interest: 400000, group: 'orange' },
-      { id: 6, name: 'Bình', date: '09/10/2026', principal: 2000000, interest: 300000, group: 'yellow' },
-      { id: 7, name: 'Bình', date: '15/10/2026', principal: 2000000, interest: 300000, group: 'yellow' },
-      { id: 8, name: 'Bình', date: '7/10/2026', principal: 14000000, interest: 2100000, group: 'yellow' },
-      { id: 9, name: 'Bình', date: '17/11/2026', principal: 2000000, interest: 300000, group: 'yellow' },
-      { id: 10, name: 'Duy', date: '17/11/2026', principal: 3000000, interest: 450000, group: 'yellow' },
-      { id: 11, name: 'Bình', date: '18/11/2026', principal: 2000000, interest: 300000, group: 'yellow' },
-      { id: 12, name: 'Tam con', date: '23/11/2026', principal: 3000000, interest: 450000, group: 'yellow' },
-      { id: 13, name: 'Bình (thọ)', date: '14/8/2026', principal: 1000000, interest: 150000, group: 'yellow' },
-      { id: 14, name: 'thảo (tho)', date: '6/8/2026', principal: 3000000, interest: 300000, group: 'yellow' },
-      { id: 15, name: 'Bình (A tâm)', date: '27/7/2026', principal: 1000000, interest: 150000, group: 'yellow' },
-      { id: 16, name: 'Bình (tho)', date: '9/8/2026', principal: 3000000, interest: 450000, group: 'yellow' },
-      { id: 17, name: 'Xuân(tho)', date: '11/8/2026', principal: 3000000, interest: 450000, group: 'yellow' }
-    ];
+    let clips = []; // { id, name, url, duration, width, height, start, end }
+    let activeClipIdx = -1;
+    let isPlaying = false;
+    let isExporting = false;
+    let rafId = null;
 
-    let entries = loadData();
-    let currentFilter = 'all';
-    let selectedGroup = 'yellow';
-    let pendingAuthCallback = null;
+    let ratioMode = 'orig';
+    let logoImg = null;
+    let extraSepia = 0;
 
-    function getPassword() {
-      return localStorage.getItem(PASS_KEY) || DEFAULT_PASS;
+    // Tabs
+    document.querySelectorAll('.tool-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tool-tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Helper: filter string
+    function getFilterString() {
+      const b = $('fBright').value;
+      const c = $('fContrast').value;
+      const s = $('fSat').value;
+      let str = `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
+      if (extraSepia > 0) str += ` sepia(${extraSepia})`;
+      return str;
     }
 
-    function unlockApp(e) {
-      e.preventDefault();
-      const input = document.getElementById('lockPasswordInput').value;
-      if (input === getPassword()) {
-        document.getElementById('lockScreen').style.display = 'none';
-        document.getElementById('appContent').style.display = 'block';
-        document.getElementById('lockPasswordInput').value = '';
-        document.getElementById('lockError').textContent = '';
-        renderTable();
-      } else {
-        document.getElementById('lockError').textContent = 'Sai mật khẩu!';
-        document.getElementById('lockPasswordInput').value = '';
+    // Load multiple videos
+    $('videoInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      statusBar.textContent = 'Đang nạp video...';
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        const meta = await readVideoMeta(url);
+        clips.push({
+          id: Date.now() + Math.random(),
+          name: file.name.length > 14 ? file.name.slice(0, 12) + '…' : file.name,
+          url,
+          duration: meta.duration,
+          width: meta.width,
+          height: meta.height,
+          start: 0,
+          end: Number(meta.duration.toFixed(1))
+        });
       }
+      e.target.value = '';
+      if (activeClipIdx === -1) selectClip(0);
+      else renderClipStrip();
+      updateTotalDurationUI();
+      statusBar.textContent = `Đã có ${clips.length} clip trong dự án`;
+    });
+
+    function readVideoMeta(url) {
+      return new Promise((resolve) => {
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        v.src = url;
+        v.onloadedmetadata = () => {
+          resolve({ duration: v.duration || 0, width: v.videoWidth || 720, height: v.videoHeight || 1280 });
+        };
+        v.onerror = () => resolve({ duration: 0, width: 720, height: 1280 });
+      });
     }
 
-    function lockApp() {
-      document.getElementById('appContent').style.display = 'none';
-      document.getElementById('lockScreen').style.display = 'flex';
-      document.getElementById('lockPasswordInput').value = '';
-      document.getElementById('lockError').textContent = '';
+    function renderClipStrip() {
+      const strip = $('clipStrip');
+      strip.innerHTML = '';
+      clips.forEach((c, idx) => {
+        const el = document.createElement('div');
+        el.className = 'clip-item' + (idx === activeClipIdx ? ' active' : '');
+        const len = Math.max(0, c.end - c.start).toFixed(1);
+        el.textContent = `${idx + 1}. ${c.name} (${len}s)`;
+        el.onclick = () => selectClip(idx);
+        strip.appendChild(el);
+      });
     }
 
-    function requirePassword(title, callback) {
-      document.getElementById('authTitle').textContent = title;
-      document.getElementById('authPasswordInput').value = '';
-      document.getElementById('authError').textContent = '';
-      pendingAuthCallback = callback;
-      document.getElementById('authModal').classList.add('open');
-      setTimeout(() => document.getElementById('authPasswordInput').focus(), 100);
+    function selectClip(idx) {
+      if (idx < 0 || idx >= clips.length) return;
+      pauseAll();
+      activeClipIdx = idx;
+      const c = clips[idx];
+      video.src = c.url;
+      video.load();
+      video.onloadedmetadata = () => {
+        updateCanvasSize(c);
+        $('emptyHint').style.display = 'none';
+        $('playBtn').disabled = false;
+        $('exportBtn').disabled = false;
+        $('seekSlider').disabled = false;
+        $('trimStart').value = c.start;
+        $('trimEnd').value = c.end;
+        $('seekSlider').min = c.start;
+        $('seekSlider').max = c.end;
+        $('seekSlider').value = c.start;
+        video.currentTime = c.start;
+        video.volume = parseFloat($('origVol').value);
+        updateTotalDurationUI();
+        renderClipStrip();
+      };
+      video.onseeked = drawFrame;
     }
 
-    function closeAuthModal() {
-      document.getElementById('authModal').classList.remove('open');
-      pendingAuthCallback = null;
+    function updateCanvasSize(clip) {
+      if (ratioMode === '9:16') { canvas.width = 720; canvas.height = 1280; }
+      else if (ratioMode === '16:9') { canvas.width = 1280; canvas.height = 720; }
+      else if (ratioMode === '1:1') { canvas.width = 900; canvas.height = 900; }
+      else if (clip) { canvas.width = clip.width || 720; canvas.height = clip.height || 1280; }
+      drawFrame();
     }
 
-    function confirmAuthAction(e) {
-      e.preventDefault();
-      const input = document.getElementById('authPasswordInput').value;
-      if (input === getPassword()) {
-        const cb = pendingAuthCallback;
-        closeAuthModal();
-        if (cb) cb();
-      } else {
-        document.getElementById('authError').textContent = 'Sai mật khẩu!';
-        document.getElementById('authPasswordInput').value = '';
+    function getTotalDuration() {
+      return clips.reduce((sum, c) => sum + Math.max(0, c.end - c.start), 0);
+    }
+
+    function updateTotalDurationUI() {
+      $('durTime').textContent = getTotalDuration().toFixed(1);
+    }
+
+    function drawFrame() {
+      if (!video.videoWidth) return;
+      const cw = canvas.width, ch = canvas.height;
+      const vw = video.videoWidth, vh = video.videoHeight;
+
+      ctx.save();
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Background blur if ratio mismatch
+      const scaleContain = Math.min(cw / vw, ch / vh);
+      const dw = vw * scaleContain, dh = vh * scaleContain;
+      const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+
+      if ($('bgMode').value === 'blur' && (Math.abs(dw - cw) > 2 || Math.abs(dh - ch) > 2)) {
+        const scaleCover = Math.max(cw / vw, ch / vh);
+        const bw = vw * scaleCover, bh = vh * scaleCover;
+        ctx.save();
+        ctx.filter = 'blur(22px) brightness(0.65)';
+        ctx.drawImage(video, (cw - bw) / 2, (ch - bh) / 2, bw, bh);
+        ctx.restore();
       }
-    }
 
-    function openChangePassModal() {
-      document.getElementById('oldPass').value = '';
-      document.getElementById('newPass').value = '';
-      document.getElementById('changePassError').textContent = '';
-      document.getElementById('changePassModal').classList.add('open');
-    }
+      ctx.filter = getFilterString();
+      ctx.drawImage(video, dx, dy, dw, dh);
+      ctx.restore();
 
-    function closeChangePassModal() {
-      document.getElementById('changePassModal').classList.remove('open');
-    }
-
-    function saveNewPassword(e) {
-      e.preventDefault();
-      const oldP = document.getElementById('oldPass').value;
-      const newP = document.getElementById('newPass').value.trim();
-      if (oldP !== getPassword()) {
-        document.getElementById('changePassError').textContent = 'Mật khẩu hiện tại không đúng!';
-        return;
+      // Logo / Sticker
+      if (logoImg) {
+        const size = parseInt($('logoSize').value, 10) || 140;
+        const aspect = logoImg.width / (logoImg.height || 1);
+        const lw = size;
+        const lh = size / aspect;
+        const pad = 24;
+        let lx = cw - lw - pad, ly = pad;
+        const pos = $('logoPos').value;
+        if (pos === 'tl') { lx = pad; ly = pad; }
+        if (pos === 'br') { lx = cw - lw - pad; ly = ch - lh - pad; }
+        if (pos === 'bl') { lx = pad; ly = ch - lh - pad; }
+        if (pos === 'center') { lx = (cw - lw) / 2; ly = (ch - lh) / 2; }
+        ctx.drawImage(logoImg, lx, ly, lw, lh);
       }
-      if (!newP) {
-        document.getElementById('changePassError').textContent = 'Mật khẩu mới không được để trống!';
-        return;
-      }
-      localStorage.setItem(PASS_KEY, newP);
-      alert('Đã đổi mật khẩu thành công!');
-      closeChangePassModal();
-    }
 
-    function getTodayString() {
-      const now = new Date();
-      const d = String(now.getDate()).padStart(2, '0');
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const y = now.getFullYear();
-      return `${d}/${m}/${y}`;
-    }
+      // Text Overlay
+      const text = $('overlayText').value.trim();
+      if (text) {
+        const size = parseInt($('textSize').value, 10) || 44;
+        ctx.save();
+        ctx.font = `bold ${size}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        let y = ch - size * 1.6;
+        if ($('textPos').value === 'top') y = size * 1.6;
+        if ($('textPos').value === 'middle') y = ch / 2;
 
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+        if ($('textBgCheck').checked) {
+          const w = ctx.measureText(text).width + 28;
+          ctx.fillStyle = 'rgba(0,0,0,0.6)';
+          ctx.fillRect(cw / 2 - w / 2, y - size * 0.7, w, size * 1.4);
         }
-      } catch (e) {}
-      return DEFAULT_DATA;
+        ctx.lineWidth = Math.max(3, size * 0.12);
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.strokeText(text, cw / 2, y);
+        ctx.fillStyle = $('textColor').value;
+        ctx.fillText(text, cw / 2, y);
+        ctx.restore();
+      }
     }
 
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    function playLoop() {
+      if (!isPlaying) return;
+      drawFrame();
+      const c = clips[activeClipIdx];
+      if (!c) return;
+      $('curTime').textContent = video.currentTime.toFixed(1);
+      $('seekSlider').value = video.currentTime;
+
+      if (video.currentTime >= c.end || video.ended) {
+        if (activeClipIdx < clips.length - 1) {
+          const next = activeClipIdx + 1;
+          activeClipIdx = next;
+          const nc = clips[next];
+          video.src = nc.url;
+          video.load();
+          video.onloadedmetadata = () => {
+            updateCanvasSize(nc);
+            video.currentTime = nc.start;
+            video.playbackRate = parseFloat($('speedSelect').value);
+            video.volume = parseFloat($('origVol').value);
+            $('seekSlider').min = nc.start;
+            $('seekSlider').max = nc.end;
+            $('trimStart').value = nc.start;
+            $('trimEnd').value = nc.end;
+            renderClipStrip();
+            video.play();
+            rafId = requestAnimationFrame(playLoop);
+          };
+          return;
+        } else {
+          pauseAll();
+          video.currentTime = c.start;
+          return;
+        }
+      }
+      rafId = requestAnimationFrame(playLoop);
     }
 
-    function formatVN(num) {
-      return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    function pauseAll() {
+      isPlaying = false;
+      video.pause();
+      bgmAudio.pause();
+      $('playBtn').textContent = '▶ Phát';
+      cancelAnimationFrame(rafId);
     }
 
-    function parseVN(str) {
-      return Number(String(str || '').replace(/[^\d]/g, '')) || 0;
-    }
-
-    function formatMoneyInput(input) {
-      const val = parseVN(input.value);
-      input.value = val ? formatVN(val) : '';
-    }
-
-    function normalizeText(str) {
-      return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
-    }
-
-    function setFilter(filter) {
-      currentFilter = filter;
-      document.querySelectorAll('.filter-chip').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === filter);
-      });
-      renderTable();
-    }
-
-    function renderTable() {
-      const query = normalizeText(document.getElementById('searchInput').value.trim());
-      const filtered = entries.filter(item => {
-        const matchGroup = currentFilter === 'all' || item.group === currentFilter;
-        const matchSearch = !query || normalizeText(item.name).includes(query) || normalizeText(item.date).includes(query);
-        return matchGroup && matchSearch;
-      });
-
-      const tbody = document.getElementById('tableBody');
-      tbody.innerHTML = '';
-
-      let sumP = 0;
-      let sumI = 0;
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Không tìm thấy khoản nào phù hợp.</td></tr>';
+    $('playBtn').addEventListener('click', () => {
+      if (!clips.length) return;
+      if (isPlaying) {
+        pauseAll();
       } else {
-        filtered.forEach(item => {
-          sumP += Number(item.principal) || 0;
-          sumI += Number(item.interest) || 0;
+        const c = clips[activeClipIdx];
+        if (video.currentTime < c.start || video.currentTime >= c.end) video.currentTime = c.start;
+        video.playbackRate = parseFloat($('speedSelect').value);
+        video.volume = parseFloat($('origVol').value);
+        isPlaying = true;
+        $('playBtn').textContent = '⏸ Dừng';
+        video.play();
+        if (bgmAudio.src) {
+          bgmAudio.volume = parseFloat($('bgmVol').value);
+          bgmAudio.play().catch(() => {});
+        }
+        rafId = requestAnimationFrame(playLoop);
+      }
+    });
 
-          const tr = document.createElement('tr');
-          tr.className = item.group === 'orange' ? 'group-orange' : 'group-yellow';
-          tr.onclick = () => openEditModal(item.id);
-          tr.innerHTML = `
-            <td class="col-name">${escapeHtml(item.name)}</td>
-            <td class="col-date">${escapeHtml(item.date)}</td>
-            <td class="col-money">${formatVN(item.principal)}</td>
-            <td class="col-money">${formatVN(item.interest)}</td>
-          `;
-          tbody.appendChild(tr);
+    $('seekSlider').addEventListener('input', () => {
+      video.currentTime = parseFloat($('seekSlider').value);
+      $('curTime').textContent = video.currentTime.toFixed(1);
+    });
+
+    $('speedSelect').addEventListener('change', () => {
+      video.playbackRate = parseFloat($('speedSelect').value);
+    });
+
+    // Trim & clip actions
+    function syncTrim() {
+      const c = clips[activeClipIdx];
+      if (!c) return;
+      c.start = Math.max(0, Math.min(c.duration, parseFloat($('trimStart').value) || 0));
+      c.end = Math.max(c.start + 0.1, Math.min(c.duration, parseFloat($('trimEnd').value) || c.duration));
+      $('seekSlider').min = c.start;
+      $('seekSlider').max = c.end;
+      renderClipStrip();
+      updateTotalDurationUI();
+    }
+    $('trimStart').addEventListener('change', syncTrim);
+    $('trimEnd').addEventListener('change', syncTrim);
+    $('setStartBtn').addEventListener('click', () => { $('trimStart').value = video.currentTime.toFixed(1); syncTrim(); });
+    $('setEndBtn').addEventListener('click', () => { $('trimEnd').value = video.currentTime.toFixed(1); syncTrim(); });
+
+    $('moveLeftBtn').addEventListener('click', () => {
+      if (activeClipIdx <= 0) return;
+      [clips[activeClipIdx - 1], clips[activeClipIdx]] = [clips[activeClipIdx], clips[activeClipIdx - 1]];
+      activeClipIdx--;
+      renderClipStrip();
+    });
+    $('moveRightBtn').addEventListener('click', () => {
+      if (activeClipIdx < 0 || activeClipIdx >= clips.length - 1) return;
+      [clips[activeClipIdx + 1], clips[activeClipIdx]] = [clips[activeClipIdx], clips[activeClipIdx + 1]];
+      activeClipIdx++;
+      renderClipStrip();
+    });
+    $('deleteClipBtn').addEventListener('click', () => {
+      if (activeClipIdx < 0) return;
+      pauseAll();
+      clips.splice(activeClipIdx, 1);
+      if (!clips.length) {
+        activeClipIdx = -1;
+        video.src = '';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        $('emptyHint').style.display = 'block';
+        $('playBtn').disabled = true;
+        $('exportBtn').disabled = true;
+        $('seekSlider').disabled = true;
+        renderClipStrip();
+        updateTotalDurationUI();
+        return;
+      }
+      selectClip(Math.min(activeClipIdx, clips.length - 1));
+    });
+
+    // Ratio
+    document.querySelectorAll('#ratioChips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#ratioChips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        ratioMode = chip.dataset.ratio;
+        updateCanvasSize(clips[activeClipIdx]);
+      });
+    });
+    $('bgMode').addEventListener('change', drawFrame);
+
+    // Text live redraw
+    ['overlayText', 'textColor', 'textSize', 'textPos', 'textBgCheck'].forEach(id => {
+      $(id).addEventListener('input', drawFrame);
+    });
+
+    // Logo
+    $('logoInput').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => { logoImg = img; drawFrame(); };
+      img.src = URL.createObjectURL(f);
+    });
+    $('clearLogoBtn').addEventListener('click', () => { logoImg = null; $('logoInput').value = ''; drawFrame(); });
+    $('logoSize').addEventListener('input', () => { $('logoSizeVal').textContent = $('logoSize').value + 'px'; drawFrame(); });
+    $('logoPos').addEventListener('change', drawFrame);
+
+    // Filter presets
+    const presets = {
+      normal: { b: 100, c: 100, s: 100, sp: 0 },
+      bright: { b: 120, c: 108, s: 105, sp: 0 },
+      cinema: { b: 96, c: 128, s: 115, sp: 0 },
+      bw:     { b: 105, c: 120, s: 0, sp: 0 },
+      vintage:{ b: 102, c: 110, s: 115, sp: 0.45 }
+    };
+    document.querySelectorAll('#filterChips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const p = presets[chip.dataset.preset];
+        $('fBright').value = p.b; $('fBrightVal').textContent = p.b + '%';
+        $('fContrast').value = p.c; $('fContrastVal').textContent = p.c + '%';
+        $('fSat').value = p.s; $('fSatVal').textContent = p.s + '%';
+        extraSepia = p.sp;
+        drawFrame();
+      });
+    });
+    [['fBright', 'fBrightVal'], ['fContrast', 'fContrastVal'], ['fSat', 'fSatVal']].forEach(([id, lbl]) => {
+      $(id).addEventListener('input', () => { $(lbl).textContent = $(id).value + '%'; drawFrame(); });
+    });
+
+    // Audio
+    $('origVol').addEventListener('input', () => {
+      const v = parseFloat($('origVol').value);
+      video.volume = v;
+      $('origVolVal').textContent = Math.round(v * 100) + '%';
+    });
+    $('bgmInput').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      bgmAudio.src = URL.createObjectURL(f);
+      bgmAudio.volume = parseFloat($('bgmVol').value);
+      $('bgmName').textContent = 'Đang dùng: ' + f.name;
+    });
+    $('clearBgmBtn').addEventListener('click', () => {
+      bgmAudio.pause(); bgmAudio.src = ''; $('bgmInput').value = ''; $('bgmName').textContent = 'Chưa chọn nhạc nền';
+    });
+    $('bgmVol').addEventListener('input', () => {
+      const v = parseFloat($('bgmVol').value);
+      bgmAudio.volume = v;
+      $('bgmVolVal').textContent = Math.round(v * 100) + '%';
+    });
+
+    // Export all clips sequentially
+    $('exportBtn').addEventListener('click', async () => {
+      if (isExporting || !clips.length) return;
+      pauseAll();
+      isExporting = true;
+      $('exportBtn').disabled = true;
+      $('playBtn').disabled = true;
+      statusBar.textContent = 'Đang xuất video... vui lòng giữ màn hình sáng!';
+
+      const canvasStream = canvas.captureStream(30);
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const dest = audioCtx.createMediaStreamDestination();
+        const vidSrc = audioCtx.createMediaElementSource(video);
+        const vidGain = audioCtx.createGain();
+        vidGain.gain.value = parseFloat($('origVol').value);
+        vidSrc.connect(vidGain).connect(dest);
+
+        if (bgmAudio.src) {
+          const bgmSrc = audioCtx.createMediaElementSource(bgmAudio);
+          const bgmGain = audioCtx.createGain();
+          bgmGain.gain.value = parseFloat($('bgmVol').value);
+          bgmSrc.connect(bgmGain).connect(dest);
+        }
+        dest.stream.getAudioTracks().forEach(t => canvasStream.addTrack(t));
+      } catch (e) {}
+
+      const chunks = [];
+      const recorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm' });
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mini-capcut-pro-${Date.now()}.webm`;
+        a.click();
+        bgmAudio.pause();
+        isExporting = false;
+        $('exportBtn').disabled = false;
+        $('playBtn').disabled = false;
+        statusBar.textContent = 'Xuất xong! File .webm đã được tải về máy.';
+      };
+
+      recorder.start();
+      if (bgmAudio.src) {
+        bgmAudio.currentTime = 0;
+        bgmAudio.play().catch(() => {});
+      }
+
+      for (let i = 0; i < clips.length; i++) {
+        activeClipIdx = i;
+        const c = clips[i];
+        statusBar.textContent = `Đang xuất clip ${i + 1}/${clips.length}...`;
+        await new Promise((resolve) => {
+          video.src = c.url;
+          video.load();
+          video.onloadedmetadata = () => {
+            updateCanvasSize(c);
+            video.currentTime = c.start;
+            video.playbackRate = parseFloat($('speedSelect').value);
+            video.onseeked = () => {
+              video.onseeked = drawFrame;
+              video.play();
+              const timer = setInterval(() => {
+                drawFrame();
+                if (video.currentTime >= c.end || video.ended) {
+                  clearInterval(timer);
+                  video.pause();
+                  resolve();
+                }
+              }, 33);
+            };
+          };
         });
       }
 
-      document.getElementById('sumPrincipal').textContent = formatVN(sumP);
-      document.getElementById('sumInterest').textContent = formatVN(sumI);
-      document.getElementById('footPrincipal').textContent = formatVN(sumP);
-      document.getElementById('footInterest').textContent = formatVN(sumI);
-      document.getElementById('countRows').textContent = `${filtered.length} khoản`;
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    function selectGroup(group) {
-      selectedGroup = group;
-      document.getElementById('optYellow').classList.toggle('selected', group === 'yellow');
-      document.getElementById('optOrange').classList.toggle('selected', group === 'orange');
-    }
-
-    function applyPercent(pct) {
-      const p = parseVN(document.getElementById('inputPrincipal').value);
-      if (p > 0) document.getElementById('inputInterest').value = formatVN((p * pct) / 100);
-    }
-
-    function openAddModal() {
-      document.getElementById('modalTitle').textContent = 'Thêm khoản mới';
-      document.getElementById('entryId').value = '';
-      document.getElementById('inputName').value = '';
-      document.getElementById('inputDate').value = getTodayString();
-      document.getElementById('inputPrincipal').value = '';
-      document.getElementById('inputInterest').value = '';
-      selectGroup('yellow');
-      document.getElementById('deleteBtn').style.display = 'none';
-      document.getElementById('modalBackdrop').classList.add('open');
-    }
-
-    function openEditModal(id) {
-      const item = entries.find(e => e.id === id);
-      if (!item) return;
-      document.getElementById('modalTitle').textContent = 'Sửa khoản';
-      document.getElementById('entryId').value = item.id;
-      document.getElementById('inputName').value = item.name;
-      document.getElementById('inputDate').value = item.date || getTodayString();
-      document.getElementById('inputPrincipal').value = formatVN(item.principal);
-      document.getElementById('inputInterest').value = formatVN(item.interest);
-      selectGroup(item.group || 'yellow');
-      document.getElementById('deleteBtn').style.display = 'inline-flex';
-      document.getElementById('modalBackdrop').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('modalBackdrop').classList.remove('open');
-    }
-
-    function requestSaveEntry(e) {
-      e.preventDefault();
-      const idVal = document.getElementById('entryId').value;
-      const actionTitle = idVal ? 'Nhập MK để lưu chỉnh sửa' : 'Nhập MK để thêm khoản mới';
-      requirePassword(actionTitle, () => executeSaveEntry());
-    }
-
-    function executeSaveEntry() {
-      const idVal = document.getElementById('entryId').value;
-      const name = document.getElementById('inputName').value.trim();
-      const date = document.getElementById('inputDate').value.trim() || getTodayString();
-      const principal = parseVN(document.getElementById('inputPrincipal').value);
-      const interest = parseVN(document.getElementById('inputInterest').value);
-
-      if (idVal) {
-        const idNum = Number(idVal);
-        const idx = entries.findIndex(item => item.id === idNum);
-        if (idx !== -1) {
-          entries[idx] = { id: idNum, name, date, principal, interest, group: selectedGroup };
-        }
-      } else {
-        const newId = entries.length ? Math.max(...entries.map(x => x.id)) + 1 : 1;
-        entries.push({ id: newId, name, date, principal, interest, group: selectedGroup });
-      }
-
-      saveData();
-      renderTable();
-      closeModal();
-    }
-
-    function requestDeleteEntry() {
-      const idVal = Number(document.getElementById('entryId').value);
-      if (!idVal) return;
-      requirePassword('Nhập MK để xóa khoản này', () => {
-        entries = entries.filter(item => item.id !== idVal);
-        saveData();
-        renderTable();
-        closeModal();
-      });
-    }
-
-    function exportCSV() {
-      const headers = ['Tên', 'Ngày', 'Tiền gốc', 'Tiền lãi', 'Nhóm màu'];
-      const rows = entries.map(item => [
-        `"${String(item.name).replace(/"/g, '""')}"`,
-        `"${String(item.date).replace(/"/g, '""')}"`,
-        item.principal,
-        item.interest,
-        item.group === 'orange' ? 'Cam nhạt' : 'Vàng tươi'
-      ]);
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'so-theo-doi-tien.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function importCSV(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const text = e.target.result;
-        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        if (lines.length < 2) {
-          alert('File CSV không có dữ liệu hợp lệ.');
-          return;
-        }
-        const newEntries = [];
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g);
-          if (!cols || cols.length < 4) continue;
-          const clean = s => String(s || '').replace(/^"|"$/g, '').replace(/""/g, '"').trim();
-          const name = clean(cols[0]);
-          const date = clean(cols[1]);
-          const principal = parseVN(cols[2]);
-          const interest = parseVN(cols[3]);
-          const grpText = normalizeText(clean(cols[4] || ''));
-          const group = grpText.includes('cam') || grpText.includes('orange') ? 'orange' : 'yellow';
-          newEntries.push({ id: i, name, date, principal, interest, group });
-        }
-        if (newEntries.length) {
-          requirePassword(`Nhập MK để ghi đè ${newEntries.length} dòng`, () => {
-            entries = newEntries;
-            saveData();
-            renderTable();
-          });
-        }
-        event.target.value = '';
-      };
-      reader.readAsText(file, 'UTF-8');
-    }
+      recorder.stop();
+    });
   </script>
 </body>
 </html>
