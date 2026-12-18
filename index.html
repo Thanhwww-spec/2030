@@ -14,12 +14,10 @@
       --text: #1f2937;
       --muted: #6b7280;
       --primary: #2563eb;
-      --primary-dark: #1d4ed8;
       --danger: #dc2626;
       --success: #059669;
       --border: #d1d5db;
       --row-yellow: #ffff00;
-      --row-yellow-soft: #fff9c4;
       --row-orange: #ffe4b5;
       --name-red: #dc2626;
     }
@@ -35,6 +33,74 @@
       background: var(--bg);
       color: var(--text);
       padding-bottom: 40px;
+    }
+
+    /* Lock Screen */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .lock-card {
+      background: #fff;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 16px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .lock-icon {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+
+    .lock-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      color: #111827;
+    }
+
+    .lock-card p {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 3px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .lock-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .lock-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+
+    #appContent {
+      display: none;
     }
 
     header {
@@ -68,20 +134,21 @@
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    button, .btn {
+    button {
       border: none;
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.875rem;
+      padding: 8px 11px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
       transition: opacity 0.15s, transform 0.08s;
     }
 
@@ -89,26 +156,12 @@
       transform: scale(0.98);
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-dark { background: #111827; color: #fff; }
+    .w-full { width: 100%; padding: 11px; font-size: 0.95rem; }
 
     .container {
       max-width: 960px;
@@ -116,7 +169,6 @@
       padding: 0 12px;
     }
 
-    /* Summary Cards */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -138,7 +190,6 @@
       border-radius: 12px;
       padding: 12px 14px;
       border: 1px solid #e5e7eb;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
     .summary-label {
@@ -146,7 +197,6 @@
       color: var(--muted);
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
     }
 
     .summary-value {
@@ -156,15 +206,9 @@
       color: #111827;
     }
 
-    .summary-value.principal {
-      color: #1d4ed8;
-    }
+    .summary-value.principal { color: #1d4ed8; }
+    .summary-value.interest { color: #d97706; }
 
-    .summary-value.interest {
-      color: #d97706;
-    }
-
-    /* Controls */
     .controls {
       background: var(--card);
       border-radius: 12px;
@@ -180,7 +224,6 @@
     .search-box {
       flex: 1;
       min-width: 180px;
-      position: relative;
     }
 
     .search-box input {
@@ -190,11 +233,6 @@
       border-radius: 8px;
       font-size: 0.95rem;
       outline: none;
-    }
-
-    .search-box input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     .filter-group {
@@ -226,17 +264,14 @@
       border-radius: 50%;
       border: 1px solid rgba(0, 0, 0, 0.25);
     }
-
     .dot.yellow { background: var(--row-yellow); }
     .dot.orange { background: var(--row-orange); }
 
-    /* Table */
     .table-wrap {
       background: var(--card);
       border-radius: 12px;
       border: 2px solid #111827;
       overflow-x: auto;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
     }
 
     table {
@@ -258,26 +293,12 @@
       font-weight: 800;
       text-transform: uppercase;
       font-size: 0.88rem;
-      position: sticky;
-      top: 0;
     }
 
-    tbody tr {
-      cursor: pointer;
-      transition: filter 0.12s;
-    }
-
-    tbody tr:hover {
-      filter: brightness(0.96);
-    }
-
-    tr.group-yellow {
-      background: var(--row-yellow);
-    }
-
-    tr.group-orange {
-      background: var(--row-orange);
-    }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { filter: brightness(0.96); }
+    tr.group-yellow { background: var(--row-yellow); }
+    tr.group-orange { background: var(--row-orange); }
 
     td.col-name {
       color: var(--name-red);
@@ -286,10 +307,7 @@
       padding-left: 12px;
     }
 
-    td.col-date {
-      font-weight: 700;
-      color: #111827;
-    }
+    td.col-date { font-weight: 700; color: #111827; }
 
     td.col-money {
       font-weight: 700;
@@ -326,7 +344,6 @@
       font-style: italic;
     }
 
-    /* Hint */
     .hint {
       font-size: 0.8rem;
       color: var(--muted);
@@ -334,7 +351,6 @@
       margin-top: 10px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -346,9 +362,7 @@
       z-index: 50;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       background: #fff;
@@ -357,12 +371,6 @@
       border-radius: 14px;
       padding: 18px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-      animation: pop 0.16s ease-out;
-    }
-
-    @keyframes pop {
-      from { transform: scale(0.95); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
     }
 
     .modal-header {
@@ -372,10 +380,7 @@
       margin-bottom: 14px;
     }
 
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.1rem;
-    }
+    .modal-header h2 { margin: 0; font-size: 1.1rem; }
 
     .close-btn {
       background: transparent;
@@ -384,9 +389,7 @@
       padding: 4px 8px;
     }
 
-    .form-group {
-      margin-bottom: 12px;
-    }
+    .form-group { margin-bottom: 12px; }
 
     .form-group label {
       display: block;
@@ -396,17 +399,13 @@
       color: #374151;
     }
 
-    .form-group input, .form-group select {
+    .form-group input {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 1rem;
       outline: none;
-    }
-
-    .form-group input:focus {
-      border-color: var(--primary);
     }
 
     .pct-buttons {
@@ -424,10 +423,7 @@
       border-radius: 6px;
     }
 
-    .color-options {
-      display: flex;
-      gap: 10px;
-    }
+    .color-options { display: flex; gap: 10px; }
 
     .color-option {
       flex: 1;
@@ -440,20 +436,9 @@
       font-size: 0.88rem;
     }
 
-    .color-option.yellow {
-      background: var(--row-yellow);
-      border-color: #d4b106;
-    }
-
-    .color-option.orange {
-      background: var(--row-orange);
-      border-color: #e6a23c;
-    }
-
-    .color-option.selected {
-      border-color: #111827;
-      box-shadow: 0 0 0 2px #2563eb;
-    }
+    .color-option.yellow { background: var(--row-yellow); border-color: #d4b106; }
+    .color-option.orange { background: var(--row-orange); border-color: #e6a23c; }
+    .color-option.selected { border-color: #111827; box-shadow: 0 0 0 2px #2563eb; }
 
     .modal-footer {
       display: flex;
@@ -468,91 +453,105 @@
       margin-left: auto;
     }
 
-    #csvFileInput {
-      display: none;
-    }
+    #csvFileInput { display: none; }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="header-inner">
-      <h1>📒 Sổ Theo Dõi Tiền</h1>
-      <div class="header-actions">
-        <button class="btn-outline" onclick="document.getElementById('csvFileInput').click()">📥 Nhập CSV</button>
-        <input type="file" id="csvFileInput" accept=".csv" onchange="importCSV(event)" />
-        <button class="btn-success" onclick="exportCSV()">📤 Xuất Excel</button>
-        <button class="btn-primary" onclick="openAddModal()">+ Thêm khoản</button>
-      </div>
+  <!-- Màn hình khóa mật khẩu -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h2>Sổ Theo Dõi Tiền</h2>
+      <p>Nhập mật khẩu để xem dữ liệu</p>
+      <form onsubmit="unlockApp(event)">
+        <input type="password" inputmode="numeric" id="lockPasswordInput" class="lock-input" placeholder="••••" autocomplete="off" required />
+        <div class="lock-error" id="lockError"></div>
+        <button type="submit" class="btn-primary w-full">Mở khóa</button>
+      </form>
     </div>
-  </header>
-
-  <div class="container">
-    <!-- Summary -->
-    <div class="summary-grid">
-      <div class="summary-card">
-        <div class="summary-label">Tổng Tiền Gốc</div>
-        <div class="summary-value principal" id="sumPrincipal">0</div>
-      </div>
-      <div class="summary-card">
-        <div class="summary-label">Tổng Lãi / Đóng</div>
-        <div class="summary-value interest" id="sumInterest">0</div>
-      </div>
-      <div class="summary-card count-card">
-        <div class="summary-label">Số khoản đang lọc</div>
-        <div class="summary-value" id="countRows">0 khoản</div>
-      </div>
-    </div>
-
-    <!-- Search & Filters -->
-    <div class="controls">
-      <div class="search-box">
-        <input type="text" id="searchInput" placeholder="🔍 Tìm theo tên (vd: Bình, Hoang, Thao...)" oninput="renderTable()" />
-      </div>
-      <div class="filter-group">
-        <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">Tất cả</button>
-        <button class="filter-chip" data-filter="yellow" onclick="setFilter('yellow')">
-          <span class="dot yellow"></span> Vàng tươi
-        </button>
-        <button class="filter-chip" data-filter="orange" onclick="setFilter('orange')">
-          <span class="dot orange"></span> Cam nhạt
-        </button>
-      </div>
-    </div>
-
-    <!-- Table -->
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width: 30%;">TÊN</th>
-            <th style="width: 22%;">NGÀY</th>
-            <th style="width: 25%;">TIỀN GỐC</th>
-            <th style="width: 23%;">TIỀN LÃI / PHÍ</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-        <tfoot>
-          <tr>
-            <td class="total-label" colspan="2">TỔNG CỘNG</td>
-            <td class="total-num" id="footPrincipal">0</td>
-            <td class="total-num" id="footInterest">0</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-
-    <div class="hint">💡 Bấm trực tiếp vào bất kỳ dòng nào để sửa, đổi màu hoặc xóa. Dữ liệu tự động lưu trên máy.</div>
   </div>
 
-  <!-- Add / Edit Modal -->
-  <div class="modal-backdrop" id="modalBackdrop" onclick="handleBackdropClick(event)">
+  <!-- Nội dung chính -->
+  <div id="appContent">
+    <header>
+      <div class="header-inner">
+        <h1>📒 Sổ Theo Dõi Tiền</h1>
+        <div class="header-actions">
+          <button class="btn-outline" onclick="openChangePassModal()">🔑 Đổi MK</button>
+          <button class="btn-outline" onclick="lockApp()">🔒 Khóa</button>
+          <button class="btn-outline" onclick="document.getElementById('csvFileInput').click()">📥 Nhập CSV</button>
+          <input type="file" id="csvFileInput" accept=".csv" onchange="importCSV(event)" />
+          <button class="btn-success" onclick="exportCSV()">📤 Xuất Excel</button>
+          <button class="btn-primary" onclick="openAddModal()">+ Thêm khoản</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-label">Tổng Tiền Gốc</div>
+          <div class="summary-value principal" id="sumPrincipal">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Tổng Lãi / Đóng</div>
+          <div class="summary-value interest" id="sumInterest">0</div>
+        </div>
+        <div class="summary-card count-card">
+          <div class="summary-label">Số khoản đang lọc</div>
+          <div class="summary-value" id="countRows">0 khoản</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="🔍 Tìm theo tên (vd: Bình, Hoang, Thao...)" oninput="renderTable()" />
+        </div>
+        <div class="filter-group">
+          <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">Tất cả</button>
+          <button class="filter-chip" data-filter="yellow" onclick="setFilter('yellow')">
+            <span class="dot yellow"></span> Vàng tươi
+          </button>
+          <button class="filter-chip" data-filter="orange" onclick="setFilter('orange')">
+            <span class="dot orange"></span> Cam nhạt
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 30%;">TÊN</th>
+              <th style="width: 22%;">NGÀY</th>
+              <th style="width: 25%;">TIỀN GỐC</th>
+              <th style="width: 23%;">TIỀN LÃI / PHÍ</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+          <tfoot>
+            <tr>
+              <td class="total-label" colspan="2">TỔNG CỘNG</td>
+              <td class="total-num" id="footPrincipal">0</td>
+              <td class="total-num" id="footInterest">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="hint">💡 Bấm vào dòng bất kỳ để sửa hoặc xóa (cần nhập mật khẩu xác nhận).</div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target.id==='modalBackdrop') closeModal()">
     <div class="modal">
       <div class="modal-header">
         <h2 id="modalTitle">Thêm khoản mới</h2>
         <button class="close-btn" onclick="closeModal()">✕</button>
       </div>
-      <form onsubmit="saveEntry(event)">
+      <form onsubmit="requestSaveEntry(event)">
         <input type="hidden" id="entryId" />
 
         <div class="form-group">
@@ -561,8 +560,8 @@
         </div>
 
         <div class="form-group">
-          <label for="inputDate">Ngày (Cột B)</label>
-          <input type="text" id="inputDate" required placeholder="Vd: 17/11/2026 hoặc 3-19 Tây" />
+          <label for="inputDate">Ngày (Cột B) - tự điền ngày hôm nay</label>
+          <input type="text" id="inputDate" required placeholder="Vd: 18/12/2026" />
         </div>
 
         <div class="form-group">
@@ -589,7 +588,7 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-danger" id="deleteBtn" style="display:none;" onclick="deleteEntry()">🗑 Xóa</button>
+          <button type="button" class="btn-danger" id="deleteBtn" style="display:none;" onclick="requestDeleteEntry()">🗑 Xóa</button>
           <div class="modal-footer-right">
             <button type="button" class="btn-outline" onclick="closeModal()">Hủy</button>
             <button type="submit" class="btn-primary">Lưu</button>
@@ -599,8 +598,56 @@
     </div>
   </div>
 
+  <!-- Modal xác nhận mật khẩu khi Sửa / Xóa / Thêm -->
+  <div class="modal-backdrop" id="authModal" onclick="if(event.target.id==='authModal') closeAuthModal()">
+    <div class="modal" style="max-width: 340px;">
+      <div class="modal-header">
+        <h2 id="authTitle">Xác nhận mật khẩu</h2>
+        <button class="close-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+      <form onsubmit="confirmAuthAction(event)">
+        <div class="form-group">
+          <label for="authPasswordInput">Nhập mật khẩu để thực hiện thao tác:</label>
+          <input type="password" inputmode="numeric" id="authPasswordInput" class="lock-input" style="margin-bottom:4px;" required />
+          <div class="lock-error" id="authError"></div>
+        </div>
+        <div class="modal-footer-right" style="justify-content:flex-end;">
+          <button type="button" class="btn-outline" onclick="closeAuthModal()">Hủy</button>
+          <button type="submit" class="btn-dark">Xác nhận</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Đổi mật khẩu -->
+  <div class="modal-backdrop" id="changePassModal" onclick="if(event.target.id==='changePassModal') closeChangePassModal()">
+    <div class="modal" style="max-width: 360px;">
+      <div class="modal-header">
+        <h2>Đổi mật khẩu</h2>
+        <button class="close-btn" onclick="closeChangePassModal()">✕</button>
+      </div>
+      <form onsubmit="saveNewPassword(event)">
+        <div class="form-group">
+          <label for="oldPass">Mật khẩu hiện tại</label>
+          <input type="password" inputmode="numeric" id="oldPass" required />
+        </div>
+        <div class="form-group">
+          <label for="newPass">Mật khẩu mới</label>
+          <input type="password" inputmode="numeric" id="newPass" required />
+        </div>
+        <div class="lock-error" id="changePassError"></div>
+        <div class="modal-footer-right" style="justify-content:flex-end;">
+          <button type="button" class="btn-outline" onclick="closeChangePassModal()">Hủy</button>
+          <button type="submit" class="btn-primary">Lưu mật khẩu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'so_theo_doi_tien_v1';
+    const PASS_KEY = 'so_theo_doi_tien_pass';
+    const DEFAULT_PASS = '1234';
 
     const DEFAULT_DATA = [
       { id: 1, name: 'Thao', date: '22/06/2026', principal: 6000000, interest: 600000, group: 'orange' },
@@ -625,6 +672,96 @@
     let entries = loadData();
     let currentFilter = 'all';
     let selectedGroup = 'yellow';
+    let pendingAuthCallback = null;
+
+    function getPassword() {
+      return localStorage.getItem(PASS_KEY) || DEFAULT_PASS;
+    }
+
+    function unlockApp(e) {
+      e.preventDefault();
+      const input = document.getElementById('lockPasswordInput').value;
+      if (input === getPassword()) {
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('appContent').style.display = 'block';
+        document.getElementById('lockPasswordInput').value = '';
+        document.getElementById('lockError').textContent = '';
+        renderTable();
+      } else {
+        document.getElementById('lockError').textContent = 'Sai mật khẩu!';
+        document.getElementById('lockPasswordInput').value = '';
+      }
+    }
+
+    function lockApp() {
+      document.getElementById('appContent').style.display = 'none';
+      document.getElementById('lockScreen').style.display = 'flex';
+      document.getElementById('lockPasswordInput').value = '';
+      document.getElementById('lockError').textContent = '';
+    }
+
+    function requirePassword(title, callback) {
+      document.getElementById('authTitle').textContent = title;
+      document.getElementById('authPasswordInput').value = '';
+      document.getElementById('authError').textContent = '';
+      pendingAuthCallback = callback;
+      document.getElementById('authModal').classList.add('open');
+      setTimeout(() => document.getElementById('authPasswordInput').focus(), 100);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+      pendingAuthCallback = null;
+    }
+
+    function confirmAuthAction(e) {
+      e.preventDefault();
+      const input = document.getElementById('authPasswordInput').value;
+      if (input === getPassword()) {
+        const cb = pendingAuthCallback;
+        closeAuthModal();
+        if (cb) cb();
+      } else {
+        document.getElementById('authError').textContent = 'Sai mật khẩu!';
+        document.getElementById('authPasswordInput').value = '';
+      }
+    }
+
+    function openChangePassModal() {
+      document.getElementById('oldPass').value = '';
+      document.getElementById('newPass').value = '';
+      document.getElementById('changePassError').textContent = '';
+      document.getElementById('changePassModal').classList.add('open');
+    }
+
+    function closeChangePassModal() {
+      document.getElementById('changePassModal').classList.remove('open');
+    }
+
+    function saveNewPassword(e) {
+      e.preventDefault();
+      const oldP = document.getElementById('oldPass').value;
+      const newP = document.getElementById('newPass').value.trim();
+      if (oldP !== getPassword()) {
+        document.getElementById('changePassError').textContent = 'Mật khẩu hiện tại không đúng!';
+        return;
+      }
+      if (!newP) {
+        document.getElementById('changePassError').textContent = 'Mật khẩu mới không được để trống!';
+        return;
+      }
+      localStorage.setItem(PASS_KEY, newP);
+      alert('Đã đổi mật khẩu thành công!');
+      closeChangePassModal();
+    }
+
+    function getTodayString() {
+      const now = new Date();
+      const d = String(now.getDate()).padStart(2, '0');
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const y = now.getFullYear();
+      return `${d}/${m}/${y}`;
+    }
 
     function loadData() {
       try {
@@ -642,8 +779,7 @@
     }
 
     function formatVN(num) {
-      const n = Math.round(Number(num) || 0);
-      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
 
     function parseVN(str) {
@@ -656,11 +792,7 @@
     }
 
     function normalizeText(str) {
-      return String(str || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/đ/g, 'd');
+      return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
     }
 
     function setFilter(filter) {
@@ -726,20 +858,14 @@
 
     function applyPercent(pct) {
       const p = parseVN(document.getElementById('inputPrincipal').value);
-      if (p > 0) {
-        document.getElementById('inputInterest').value = formatVN((p * pct) / 100);
-      }
+      if (p > 0) document.getElementById('inputInterest').value = formatVN((p * pct) / 100);
     }
 
     function openAddModal() {
       document.getElementById('modalTitle').textContent = 'Thêm khoản mới';
       document.getElementById('entryId').value = '';
       document.getElementById('inputName').value = '';
-      const now = new Date();
-      const d = String(now.getDate()).padStart(2, '0');
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const y = now.getFullYear();
-      document.getElementById('inputDate').value = `${d}/${m}/${y}`;
+      document.getElementById('inputDate').value = getTodayString();
       document.getElementById('inputPrincipal').value = '';
       document.getElementById('inputInterest').value = '';
       selectGroup('yellow');
@@ -753,7 +879,7 @@
       document.getElementById('modalTitle').textContent = 'Sửa khoản';
       document.getElementById('entryId').value = item.id;
       document.getElementById('inputName').value = item.name;
-      document.getElementById('inputDate').value = item.date;
+      document.getElementById('inputDate').value = item.date || getTodayString();
       document.getElementById('inputPrincipal').value = formatVN(item.principal);
       document.getElementById('inputInterest').value = formatVN(item.interest);
       selectGroup(item.group || 'yellow');
@@ -765,15 +891,17 @@
       document.getElementById('modalBackdrop').classList.remove('open');
     }
 
-    function handleBackdropClick(e) {
-      if (e.target.id === 'modalBackdrop') closeModal();
-    }
-
-    function saveEntry(e) {
+    function requestSaveEntry(e) {
       e.preventDefault();
       const idVal = document.getElementById('entryId').value;
+      const actionTitle = idVal ? 'Nhập MK để lưu chỉnh sửa' : 'Nhập MK để thêm khoản mới';
+      requirePassword(actionTitle, () => executeSaveEntry());
+    }
+
+    function executeSaveEntry() {
+      const idVal = document.getElementById('entryId').value;
       const name = document.getElementById('inputName').value.trim();
-      const date = document.getElementById('inputDate').value.trim();
+      const date = document.getElementById('inputDate').value.trim() || getTodayString();
       const principal = parseVN(document.getElementById('inputPrincipal').value);
       const interest = parseVN(document.getElementById('inputInterest').value);
 
@@ -793,15 +921,15 @@
       closeModal();
     }
 
-    function deleteEntry() {
+    function requestDeleteEntry() {
       const idVal = Number(document.getElementById('entryId').value);
       if (!idVal) return;
-      if (confirm('Bạn có chắc muốn xóa dòng này không?')) {
+      requirePassword('Nhập MK để xóa khoản này', () => {
         entries = entries.filter(item => item.id !== idVal);
         saveData();
         renderTable();
         closeModal();
-      }
+      });
     }
 
     function exportCSV() {
@@ -849,17 +977,17 @@
           const group = grpText.includes('cam') || grpText.includes('orange') ? 'orange' : 'yellow';
           newEntries.push({ id: i, name, date, principal, interest, group });
         }
-        if (newEntries.length && confirm(`Tìm thấy ${newEntries.length} dòng. Bạn muốn thay thế dữ liệu hiện tại?`)) {
-          entries = newEntries;
-          saveData();
-          renderTable();
+        if (newEntries.length) {
+          requirePassword(`Nhập MK để ghi đè ${newEntries.length} dòng`, () => {
+            entries = newEntries;
+            saveData();
+            renderTable();
+          });
         }
         event.target.value = '';
       };
       reader.readAsText(file, 'UTF-8');
     }
-
-    renderTable();
   </script>
 </body>
 </html>
