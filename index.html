@@ -234,13 +234,13 @@
 </head>
 <body>
   <header>
-    <div class="brand">Mini <span>CapCut</span> <span class="badge">PRO</span></div>
+    <div class="brand">Mini <span>CapCut</span> <span class="badge">MP4</span></div>
     <div style="display:flex; gap:6px;">
       <label class="btn">
         + Video
         <input id="videoInput" type="file" accept="video/*" multiple hidden />
       </label>
-      <button id="exportBtn" class="btn btn-primary" disabled>Xuất</button>
+      <button id="exportBtn" class="btn btn-primary" disabled>Xuất MP4</button>
     </div>
   </header>
 
@@ -248,7 +248,7 @@
     <canvas id="previewCanvas" width="720" height="1280"></canvas>
     <div id="emptyHint" class="empty-hint">
       Bấm <b>+ Video</b> để chọn 1 hoặc nhiều video.<br/>
-      Hỗ trợ cắt ghép, chèn chữ, logo, nhạc nền & lưu trực tiếp về máy.
+      Ưu tiên xuất chuẩn <b>MP4</b>, hỗ trợ cắt ghép, chèn chữ, logo, nhạc nền & lưu trực tiếp về máy.
     </div>
   </div>
 
@@ -808,7 +808,7 @@
       $('bgmVolVal').textContent = Math.round(v * 100) + '%';
     });
 
-    // Export all clips sequentially with progress bar, codec fix & direct save (APK or Browser)
+    // Export all clips sequentially prioritizing MP4 with progress bar & direct save
     $('exportBtn').addEventListener('click', async () => {
       if (isExporting || !clips.length) return;
       pauseAll();
@@ -826,10 +826,8 @@
         await window.Capacitor.Plugins.Filesystem.requestPermissions().catch(() => {});
       }
 
-      // Bắt khung hình ở tốc độ ổn định hơn cho Android WebView
       const canvasStream = canvas.captureStream(25);
 
-      // Gắn âm thanh an toàn bằng captureStream (tránh xung đột AudioContext làm đen màn hình)
       try {
         if (video.captureStream) {
           const vs = video.captureStream();
@@ -841,13 +839,14 @@
         }
       } catch (e) {}
 
-      // Tự động chọn codec video mà điện thoại hỗ trợ để tránh mất hình
+      // Ưu tiên xuất chuẩn MP4 trước, tự động dự phòng sang WebM nếu WebView không hỗ trợ
       const mimeTypes = [
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=h264',
         'video/webm;codecs=vp8,opus',
         'video/webm;codecs=vp8',
-        'video/webm;codecs=h264',
-        'video/webm',
-        'video/mp4'
+        'video/webm'
       ];
       const supportedMime = mimeTypes.find(t => MediaRecorder.isTypeSupported(t)) || '';
       const chunks = [];
@@ -866,7 +865,7 @@
 
         if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
           try {
-            statusBar.textContent = '100% - Đang lưu video vào bộ nhớ máy...';
+            statusBar.textContent = `100% - Đang lưu file .${ext} vào bộ nhớ máy...`;
             const base64Data = await new Promise((resolve, reject) => {
               const reader = new FileReader();
               reader.onloadend = () => resolve(reader.result.split(',')[1]);
@@ -882,7 +881,7 @@
               recursive: true
             });
             statusBar.textContent = `Đã lưu thành công: Documents/${fileName}`;
-            alert(`Đã lưu video thành công!\nTên file: ${fileName}\nVị trí: Bộ nhớ máy -> Documents`);
+            alert(`Đã lưu video thành công!\nĐịnh dạng: ${ext.toUpperCase()}\nTên file: ${fileName}\nVị trí: Bộ nhớ máy -> Documents`);
           } catch (err) {
             statusBar.textContent = 'Lỗi khi lưu file: ' + (err.message || err);
             alert('Không lưu được file trong APK: ' + (err.message || err));
@@ -902,7 +901,6 @@
         $('playBtn').disabled = false;
       };
 
-      // Ghi dữ liệu liên tục từng 200ms thay vì dồn một lần cuối
       recorder.start(200);
       if (bgmAudio.src) {
         bgmAudio.currentTime = 0;
