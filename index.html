@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mini CapCut Pro</title>
+  <title>CapCut Studio Pro</title>
   <style>
     :root {
-      --bg: #0c0c0f;
-      --panel: #16161b;
-      --panel-2: #1f1f26;
-      --border: #2c2c36;
-      --accent: #00e5ff;
-      --danger: #ff4d6d;
-      --text: #f3f3f7;
-      --muted: #9898a6;
+      --bg: #08080a;
+      --surface: #121216;
+      --surface-2: #1c1c22;
+      --surface-3: #272730;
+      --border: #2e2e38;
+      --accent: #00f0ff;
+      --accent-2: #ff2a6d;
+      --text: #f5f5fa;
+      --muted: #8e8ea0;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, textarea, select { user-select: auto; }
     body {
       margin: 0;
       background: var(--bg);
@@ -26,32 +28,48 @@
       height: 100vh;
       overflow: hidden;
     }
+
+    /* HEADER */
     header {
-      height: 48px;
-      padding: 0 10px;
-      background: var(--panel);
+      height: 50px;
+      padding: 0 12px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
     }
-    .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, var(--accent), #0077ff);
+      box-shadow: 0 0 8px rgba(0,240,255,0.6);
+    }
     .brand span { color: var(--accent); }
-    .badge {
+    .res-badge {
       font-size: 10px;
-      background: rgba(0,229,255,0.15);
-      color: var(--accent);
+      background: var(--surface-3);
+      color: var(--text);
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
       font-weight: 700;
+      border: 1px solid var(--border);
     }
     .btn {
-      background: #282832;
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
+      border-radius: 18px;
+      padding: 6px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -60,10 +78,22 @@
       justify-content: center;
       gap: 4px;
     }
-    .btn-primary { background: var(--accent); color: #001418; border: none; }
-    .btn-danger { background: rgba(255,77,109,0.15); color: var(--danger); border-color: rgba(255,77,109,0.35); }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(90deg, #00e5ff, #00a8ff);
+      color: #001318;
+      border: none;
+      font-weight: 700;
+      padding: 7px 14px;
+    }
+    .btn-danger {
+      background: rgba(255,42,109,0.14);
+      color: var(--accent-2);
+      border-color: rgba(255,42,109,0.35);
+    }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
+    /* PREVIEW */
     .preview-area {
       flex: 1;
       display: flex;
@@ -72,42 +102,67 @@
       position: relative;
       background: #000;
       overflow: hidden;
-      min-height: 180px;
-      padding: 6px;
+      min-height: 165px;
+      padding: 8px;
     }
     canvas#previewCanvas {
       max-width: 100%;
       max-height: 100%;
       background: #000;
-      border-radius: 4px;
-      box-shadow: 0 0 18px rgba(0,0,0,0.8);
+      border-radius: 6px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.85);
     }
     .empty-hint {
       position: absolute;
       text-align: center;
       color: var(--muted);
       font-size: 13px;
-      padding: 16px;
-      line-height: 1.5;
+      padding: 18px 22px;
+      line-height: 1.6;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      background: rgba(18,18,22,0.88);
     }
 
+    /* CONTROLS & TIMELINE */
     .controls-bar {
       height: 40px;
-      padding: 0 10px;
-      background: var(--panel);
+      padding: 0 12px;
+      background: var(--surface);
       border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
     }
-    .time-label { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .play-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--text);
+      color: #000;
+      border: none;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .play-circle:disabled { opacity: 0.35; }
+    .time-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex: 1;
+      text-align: center;
+    }
+    .time-label b { color: var(--text); }
 
     .timeline-box {
-      padding: 6px 10px;
-      background: #121216;
+      padding: 6px 12px 7px;
+      background: #0f0f13;
+      border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -115,29 +170,28 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 4px;
+      padding-bottom: 5px;
     }
-    .clip-strip::-webkit-scrollbar { height: 4px; }
-    .clip-strip::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-    .clip-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 8px;
+    .clip-strip::-webkit-scrollbar { height: 3px; }
+    .clip-strip::-webkit-scrollbar-thumb { background: #343440; border-radius: 4px; }
+    .clip-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
       font-size: 11px;
       white-space: nowrap;
       cursor: pointer;
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      min-width: 76px;
     }
-    .clip-item.active {
+    .clip-card.active {
       border-color: var(--accent);
-      background: rgba(0,229,255,0.12);
-      color: var(--accent);
-      font-weight: 600;
+      background: rgba(0,240,255,0.12);
     }
+    .clip-card .c-name { font-weight: 600; color: var(--text); }
+    .clip-card .c-dur { font-size: 10px; color: var(--accent); }
     input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
     #statusBar {
       font-size: 11px;
@@ -149,8 +203,8 @@
     #exportProgressWrap {
       display: none;
       width: 100%;
-      height: 6px;
-      background: #24242e;
+      height: 5px;
+      background: var(--surface-3);
       border-radius: 4px;
       overflow: hidden;
       margin-top: 4px;
@@ -158,36 +212,14 @@
     #exportProgressBar {
       width: 0%;
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--accent), #0077ff);
       transition: width 0.1s linear;
     }
 
-    .tool-tabs {
-      display: flex;
-      overflow-x: auto;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .tool-tabs button {
-      flex: 1;
-      min-width: 62px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 9px 4px;
-      font-size: 11px;
-      font-weight: 600;
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
-    }
-    .tool-tabs button.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
+    /* TOOL PANEL */
     .tool-panel {
-      height: 175px;
-      background: var(--panel);
+      height: 168px;
+      background: var(--surface);
       padding: 10px 12px;
       overflow-y: auto;
       flex-shrink: 0;
@@ -200,62 +232,145 @@
       align-items: center;
       margin-bottom: 8px;
     }
-    .row label { font-size: 12px; color: var(--muted); min-width: 72px; flex-shrink: 0; }
-    .val-tag { font-size: 11px; color: var(--accent); min-width: 34px; text-align: right; }
+    .row label { font-size: 11px; color: var(--muted); min-width: 68px; flex-shrink: 0; }
+    .val-tag { font-size: 11px; color: var(--accent); min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
     input[type="text"], input[type="number"], select {
       flex: 1;
-      background: #0c0c0f;
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 6px 8px;
       font-size: 12px;
       min-width: 0;
     }
     input[type="color"] {
-      width: 34px;
+      width: 32px;
       height: 28px;
       border: none;
       background: none;
       padding: 0;
       flex-shrink: 0;
     }
+
+    /* CARDS (TEMPLATES & FILTERS) */
+    .card-grid {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+    }
+    .card-grid::-webkit-scrollbar { height: 3px; }
+    .card-grid::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+    .preset-card {
+      flex: 0 0 74px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .preset-card.active {
+      border-color: var(--accent);
+      background: rgba(0,240,255,0.1);
+    }
+    .preset-swatch {
+      width: 100%;
+      height: 40px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: linear-gradient(135deg, #ff7e5f, #feb47b, #6a11cb, #2575fc);
+    }
+    .preset-card span {
+      font-size: 10px;
+      color: var(--text);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .chip {
-      background: #24242e;
+      background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 5px 10px;
       border-radius: 14px;
       font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
     }
-    .chip.active { background: var(--accent); color: #001418; border-color: var(--accent); font-weight: 700; }
+    .chip.active {
+      background: var(--accent);
+      color: #001418;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* BOTTOM DOCK */
+    .dock {
+      height: 58px;
+      background: #0a0a0d;
+      border-top: 1px solid var(--border);
+      display: flex;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .dock::-webkit-scrollbar { display: none; }
+    .dock button {
+      flex: 1;
+      min-width: 60px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .dock button .ico { font-size: 16px; line-height: 1; }
+    .dock button.active { color: var(--accent); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">Mini <span>CapCut</span> <span class="badge">MP4</span></div>
-    <div style="display:flex; gap:6px;">
-      <label class="btn">
-        + Video
-        <input id="videoInput" type="file" accept="video/*" multiple hidden />
-      </label>
-      <button id="exportBtn" class="btn btn-primary" disabled>Xuất MP4</button>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      CapCut <span>Studio</span>
+      <span class="res-badge">MP4</span>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <label class="btn">+ Ảnh/Video<input id="mediaInput" type="file" accept="video/*,image/*" multiple hidden /></label>
+      <button id="exportBtn" class="btn btn-primary" disabled>Xuất</button>
     </div>
   </header>
 
   <div class="preview-area">
     <canvas id="previewCanvas" width="720" height="1280"></canvas>
     <div id="emptyHint" class="empty-hint">
-      Bấm <b>+ Video</b> để chọn 1 hoặc nhiều video.<br/>
-      Ưu tiên xuất chuẩn <b>MP4</b>, hỗ trợ cắt ghép, chèn chữ, logo, nhạc nền & lưu trực tiếp về máy.
+      Bấm <b>+ Ảnh/Video</b> để chọn nhiều hình ảnh hoặc video.<br/>
+      Sau đó vào mục <b>Mẫu sẵn</b> chọn 1 chạm là có ngay<br/>
+      video đẹp kèm hiệu ứng chuyển động & bộ lọc màu!
     </div>
   </div>
 
   <div class="controls-bar">
-    <button id="playBtn" class="btn" disabled>▶ Phát</button>
-    <div class="time-label"><span id="curTime">0.0</span>s / <span id="durTime">0.0</span>s</div>
-    <select id="speedSelect" style="max-width:70px;">
+    <button id="playBtn" class="play-circle" disabled>▶</button>
+    <div class="time-label"><b id="curTime">0.0</b>s / <span id="durTime">0.0</span>s</div>
+    <select id="speedSelect" style="max-width:68px; padding:4px 6px;">
       <option value="0.5">0.5x</option>
       <option value="0.75">0.75x</option>
       <option value="1" selected>1.0x</option>
@@ -269,23 +384,29 @@
     <div id="clipStrip" class="clip-strip"></div>
     <input id="seekSlider" type="range" min="0" max="0" step="0.05" value="0" disabled />
     <div id="statusBar"></div>
-    <div id="exportProgressWrap">
-      <div id="exportProgressBar"></div>
-    </div>
-  </div>
-
-  <div class="tool-tabs">
-    <button class="active" data-tab="clip">✂ Clip</button>
-    <button data-tab="ratio">📐 Tỉ lệ</button>
-    <button data-tab="text">T Chữ</button>
-    <button data-tab="sticker">🖼 Logo</button>
-    <button data-tab="filter">🎨 Màu</button>
-    <button data-tab="audio">🎵 Nhạc</button>
+    <div id="exportProgressWrap"><div id="exportProgressBar"></div></div>
   </div>
 
   <div class="tool-panel">
-    <!-- TAB CLIP -->
-    <div id="tab-clip" class="tab-content active">
+    <!-- TAB 1: MẪU SẴN (1-TAP TEMPLATES) -->
+    <div id="tab-template" class="tab-content active">
+      <div class="card-grid" id="templateCards"></div>
+      <div class="row" style="margin-top:4px;">
+        <label>Chuyển động ảnh</label>
+        <select id="photoMotion">
+          <option value="zoomIn" selected>Phóng to dần (Zoom In)</option>
+          <option value="zoomOut">Thu nhỏ dần (Zoom Out)</option>
+          <option value="panLeft">Lia sang trái</option>
+          <option value="panRight">Lia sang phải</option>
+          <option value="pulse">Nhịp đập (TikTok)</option>
+          <option value="none">Đứng yên</option>
+        </select>
+      </div>
+      <div style="font-size:11px; color:var(--muted);">Chọn 1 mẫu ở trên để tự động áp dụng <b>Màu + Chuyển động + FX + Chữ</b>.</div>
+    </div>
+
+    <!-- TAB 2: CẮT / THỜI LƯỢNG -->
+    <div id="tab-clip" class="tab-content">
       <div class="row">
         <label>Bắt đầu (s)</label>
         <input id="trimStart" type="number" min="0" step="0.1" value="0" />
@@ -293,93 +414,26 @@
       </div>
       <div class="row">
         <label>Kết thúc (s)</label>
-        <input id="trimEnd" type="number" min="0" step="0.1" value="0" />
+        <input id="trimEnd" type="number" min="0.5" step="0.1" value="3" />
         <button id="setEndBtn" class="btn">Lấy</button>
       </div>
-      <div class="row" style="justify-content:space-between; margin-top:10px;">
+      <div class="row" style="justify-content:space-between; margin-top:8px;">
         <div style="display:flex; gap:6px;">
-          <button id="moveLeftBtn" class="btn">◀ Lên trước</button>
-          <button id="moveRightBtn" class="btn">Ra sau ▶</button>
+          <button id="moveLeftBtn" class="btn">◀ Trước</button>
+          <button id="moveRightBtn" class="btn">Sau ▶</button>
         </div>
         <button id="deleteClipBtn" class="btn btn-danger">Xóa clip</button>
       </div>
     </div>
 
-    <!-- TAB RATIO -->
-    <div id="tab-ratio" class="tab-content">
-      <div class="chips" id="ratioChips">
-        <button class="chip active" data-ratio="orig">Gốc</button>
-        <button class="chip" data-ratio="9:16">9:16 (TikTok)</button>
-        <button class="chip" data-ratio="16:9">16:9 (YouTube)</button>
-        <button class="chip" data-ratio="1:1">1:1 (Vuông)</button>
-      </div>
-      <div class="row">
-        <label>Nền khung</label>
-        <select id="bgMode">
-          <option value="black">Nền đen</option>
-          <option value="blur" selected>Nền mờ (Blur)</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- TAB TEXT -->
-    <div id="tab-text" class="tab-content">
-      <div class="row">
-        <label>Nội dung</label>
-        <input id="overlayText" type="text" placeholder="Nhập phụ đề / tiêu đề..." />
-      </div>
-      <div class="row">
-        <label>Màu & Cỡ</label>
-        <input id="textColor" type="color" value="#ffffff" />
-        <input id="textSize" type="range" min="18" max="96" value="44" />
-      </div>
-      <div class="row">
-        <label>Vị trí</label>
-        <select id="textPos">
-          <option value="top">Phía trên</option>
-          <option value="middle">Ở giữa</option>
-          <option value="bottom" selected>Phía dưới</option>
-        </select>
-        <label style="min-width:44px; text-align:right;">Hộp nền</label>
-        <input id="textBgCheck" type="checkbox" />
-      </div>
-    </div>
-
-    <!-- TAB STICKER / LOGO -->
-    <div id="tab-sticker" class="tab-content">
-      <div class="row">
-        <label class="btn" style="flex:1;">
-          + Chọn ảnh / Logo PNG
-          <input id="logoInput" type="file" accept="image/*" hidden />
-        </label>
-        <button id="clearLogoBtn" class="btn btn-danger">Xóa</button>
-      </div>
-      <div class="row">
-        <label>Kích thước</label>
-        <input id="logoSize" type="range" min="50" max="360" value="140" />
-        <span id="logoSizeVal" class="val-tag">140px</span>
-      </div>
-      <div class="row">
-        <label>Góc hiển thị</label>
-        <select id="logoPos">
-          <option value="tr" selected>Trên - Phải</option>
-          <option value="tl">Trên - Trái</option>
-          <option value="br">Dưới - Phải</option>
-          <option value="bl">Dưới - Trái</option>
-          <option value="center">Chính giữa</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- TAB FILTER / COLOR -->
+    <!-- TAB 3: BỘ LỌC MÀU -->
     <div id="tab-filter" class="tab-content">
-      <div class="chips" id="filterChips">
-        <button class="chip active" data-preset="normal">Gốc</button>
-        <button class="chip" data-preset="bright">Sáng</button>
-        <button class="chip" data-preset="cinema">Điện ảnh</button>
-        <button class="chip" data-preset="bw">Đen trắng</button>
-        <button class="chip" data-preset="vintage">Ấm</button>
-      </div>
+      <div class="card-grid" id="filterCards"></div>
+      <div style="font-size:11px; color:var(--muted);">Chạm nhanh vào 1 tông màu để đổi màu cho toàn bộ ảnh & video.</div>
+    </div>
+
+    <!-- TAB 4: CHỈNH MÀU CHUYÊN SÂU -->
+    <div id="tab-adjust" class="tab-content">
       <div class="row">
         <label>Độ sáng</label>
         <input id="fBright" type="range" min="50" max="160" value="100" />
@@ -391,34 +445,128 @@
         <span id="fContrastVal" class="val-tag">100%</span>
       </div>
       <div class="row">
-        <label>Bão hòa màu</label>
+        <label>Bão hòa</label>
         <input id="fSat" type="range" min="0" max="200" value="100" />
         <span id="fSatVal" class="val-tag">100%</span>
       </div>
+      <div class="row">
+        <label>Tông ấm</label>
+        <input id="fSepia" type="range" min="0" max="100" value="0" />
+        <span id="fSepiaVal" class="val-tag">0%</span>
+      </div>
+      <div class="row">
+        <label>Đổi tông</label>
+        <input id="fHue" type="range" min="-180" max="180" value="0" />
+        <span id="fHueVal" class="val-tag">0°</span>
+      </div>
     </div>
 
-    <!-- TAB AUDIO -->
+    <!-- TAB 5: CHỮ & MẪU NGHỆ THUẬT -->
+    <div id="tab-text" class="tab-content">
+      <div class="row">
+        <label>Nội dung</label>
+        <input id="overlayText" type="text" placeholder="Nhập phụ đề / tiêu đề..." />
+      </div>
+      <div class="chips" id="textStyleChips">
+        <button class="chip active" data-tstyle="classic">Cổ điển</button>
+        <button class="chip" data-tstyle="neon">Neon Xanh</button>
+        <button class="chip" data-tstyle="tiktok">Vàng Nổi</button>
+        <button class="chip" data-tstyle="badge">Hộp Đen</button>
+        <button class="chip" data-tstyle="pink">Hồng Glow</button>
+      </div>
+      <div class="row">
+        <label>Màu & Cỡ</label>
+        <input id="textColor" type="color" value="#ffffff" />
+        <input id="textSize" type="range" min="18" max="96" value="46" />
+        <select id="textPos" style="max-width:92px;">
+          <option value="top">Trên</option>
+          <option value="middle">Giữa</option>
+          <option value="bottom" selected>Dưới</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB 6: HIỆU ỨNG FX & TỈ LỆ -->
+    <div id="tab-fx" class="tab-content">
+      <div class="chips" id="fxChips">
+        <button class="chip active" data-fx="none">Không</button>
+        <button class="chip" data-fx="vignette">Viền tối</button>
+        <button class="chip" data-fx="cinema">Dải đen</button>
+        <button class="chip" data-fx="glow">Sáng mờ</button>
+        <button class="chip" data-fx="flip">Lật gương</button>
+      </div>
+      <div class="row">
+        <label>Tỉ lệ</label>
+        <select id="ratioSelect">
+          <option value="9:16" selected>9:16 (TikTok / Reels)</option>
+          <option value="orig">Gốc</option>
+          <option value="16:9">16:9 (YouTube)</option>
+          <option value="1:1">1:1 (Vuông)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Nền khung</label>
+        <select id="bgMode">
+          <option value="blur" selected>Nền mờ (Blur)</option>
+          <option value="black">Nền đen</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB 7: LOGO / STICKER -->
+    <div id="tab-sticker" class="tab-content">
+      <div class="row">
+        <label class="btn" style="flex:1;">+ Chọn ảnh / Logo PNG<input id="logoInput" type="file" accept="image/*" hidden /></label>
+        <button id="clearLogoBtn" class="btn btn-danger">Xóa</button>
+      </div>
+      <div class="row">
+        <label>Kích thước</label>
+        <input id="logoSize" type="range" min="40" max="380" value="140" />
+        <span id="logoSizeVal" class="val-tag">140px</span>
+      </div>
+      <div class="row">
+        <label>Vị trí</label>
+        <select id="logoPos">
+          <option value="tr" selected>Trên - Phải</option>
+          <option value="tl">Trên - Trái</option>
+          <option value="br">Dưới - Phải</option>
+          <option value="bl">Dưới - Trái</option>
+          <option value="center">Chính giữa</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB 8: NHẠC NỀN -->
     <div id="tab-audio" class="tab-content">
       <div class="row">
-        <label>Âm lượng gốc</label>
+        <label>Âm gốc</label>
         <input id="origVol" type="range" min="0" max="1" step="0.05" value="1" />
         <span id="origVolVal" class="val-tag">100%</span>
       </div>
       <div class="row">
-        <label class="btn" style="flex:1;">
-          + Thêm nhạc nền (MP3/WAV)
-          <input id="bgmInput" type="file" accept="audio/*" hidden />
-        </label>
+        <label class="btn" style="flex:1;">+ Thêm nhạc nền (MP3)<input id="bgmInput" type="file" accept="audio/*" hidden /></label>
         <button id="clearBgmBtn" class="btn btn-danger">Xóa</button>
       </div>
       <div class="row">
-        <label>Âm lượng nhạc</label>
-        <input id="bgmVol" type="range" min="0" max="1" step="0.05" value="0.5" />
-        <span id="bgmVolVal" class="val-tag">50%</span>
+        <label>Âm nhạc</label>
+        <input id="bgmVol" type="range" min="0" max="1" step="0.05" value="0.6" />
+        <span id="bgmVolVal" class="val-tag">60%</span>
       </div>
       <div id="bgmName" style="font-size:11px; color:var(--muted);">Chưa chọn nhạc nền</div>
     </div>
   </div>
+
+  <!-- BOTTOM DOCK -->
+  <nav class="dock">
+    <button class="active" data-tab="template"><span class="ico">🔥</span>Mẫu sẵn</button>
+    <button data-tab="clip"><span class="ico">✂</span>Cắt</button>
+    <button data-tab="filter"><span class="ico">🎨</span>Bộ lọc</button>
+    <button data-tab="adjust"><span class="ico">🎚</span>Chỉnh màu</button>
+    <button data-tab="text"><span class="ico">T</span>Chữ</button>
+    <button data-tab="fx"><span class="ico">✨</span>Hiệu ứng</button>
+    <button data-tab="sticker"><span class="ico">🖼</span>Logo</button>
+    <button data-tab="audio"><span class="ico">🎵</span>Nhạc</button>
+  </nav>
 
   <video id="hiddenVideo" playsinline crossorigin="anonymous" style="display:none;"></video>
   <audio id="bgmAudio" loop crossorigin="anonymous" style="display:none;"></audio>
@@ -431,68 +579,185 @@
     const bgmAudio = $('bgmAudio');
     const statusBar = $('statusBar');
 
-    let clips = [];
+    let clips = []; // { id, type: 'video'|'image', name, url, img?, duration, width, height, start, end }
     let activeClipIdx = -1;
     let isPlaying = false;
     let isExporting = false;
     let rafId = null;
+    let photoElapsed = 0;
+    let lastTick = 0;
 
-    let ratioMode = 'orig';
+    let ratioMode = '9:16';
     let logoImg = null;
-    let extraSepia = 0;
+    let activeTextStyle = 'classic';
+    let activeFx = 'none';
 
-    // Tabs
-    document.querySelectorAll('.tool-tabs button').forEach(btn => {
+    // MẪU HIỆU ỨNG CÓ SẴN (1-TAP TEMPLATES)
+    const TEMPLATES = [
+      { id: 'trend',   name: 'TikTok Trend', ico: '⚡', bg: 'linear-gradient(135deg,#00e5ff,#0077ff)', motion: 'pulse',    fx: 'none',     tstyle: 'tiktok',  tcolor: '#ffe600', b: 110, c: 120, s: 135, sp: 0,  h: 0 },
+      { id: 'chill',   name: 'Kỷ niệm Chill',ico: '🌿', bg: 'linear-gradient(135deg,#56ab2f,#a8e063)', motion: 'zoomIn',   fx: 'vignette', tstyle: 'classic', tcolor: '#ffffff', b: 108, c: 108, s: 115, sp: 18, h: -6 },
+      { id: 'cinema',  name: 'Điện ảnh',     ico: '🎬', bg: 'linear-gradient(135deg,#232526,#414345)', motion: 'panRight', fx: 'cinema',   tstyle: 'badge',   tcolor: '#ffffff', b: 96,  c: 132, s: 112, sp: 10, h: -10 },
+      { id: 'vintage', name: 'Hoài niệm',    ico: '📷', bg: 'linear-gradient(135deg,#c79081,#dfa579)', motion: 'zoomOut',  fx: 'vignette', tstyle: 'classic', tcolor: '#ffe4b5', b: 105, c: 112, s: 88,  sp: 50, h: 0 },
+      { id: 'neon',    name: 'Cyber Neon',   ico: '🌃', bg: 'linear-gradient(135deg,#6a11cb,#2575fc)', motion: 'pulse',    fx: 'glow',     tstyle: 'neon',    tcolor: '#00f0ff', b: 104, c: 135, s: 165, sp: 0,  h: 135 },
+      { id: 'bw',      name: 'Sâu lắng',     ico: '🖤', bg: 'linear-gradient(135deg,#000000,#434343)', motion: 'zoomIn',   fx: 'vignette', tstyle: 'classic', tcolor: '#ffffff', b: 106, c: 130, s: 0,   sp: 0,  h: 0 }
+    ];
+
+    const FILTER_PRESETS = [
+      { id: 'orig',    name: 'Gốc',         b: 100, c: 100, s: 100, sp: 0,  h: 0 },
+      { id: 'bright',  name: 'Trong trẻo',  b: 118, c: 108, s: 110, sp: 0,  h: 0 },
+      { id: 'cinema',  name: 'Điện ảnh',    b: 96,  c: 132, s: 112, sp: 8,  h: -8 },
+      { id: 'teal',    name: 'Teal/Orange', b: 102, c: 122, s: 128, sp: 12, h: -18 },
+      { id: 'vintage', name: 'Phim cũ',     b: 104, c: 110, s: 90,  sp: 48, h: 0 },
+      { id: 'warm',    name: 'Hoàng hôn',   b: 108, c: 112, s: 135, sp: 28, h: -10 },
+      { id: 'cool',    name: 'Xanh lạnh',   b: 104, c: 115, s: 115, sp: 0,  h: 22 },
+      { id: 'cyber',   name: 'Cyberpunk',   b: 105, c: 135, s: 165, sp: 0,  h: 145 },
+      { id: 'vivid',   name: 'Rực rỡ',      b: 110, c: 118, s: 155, sp: 0,  h: 0 },
+      { id: 'bw',      name: 'Đen trắng',   b: 106, c: 128, s: 0,   sp: 0,  h: 0 }
+    ];
+
+    // Render Templates
+    const templateWrap = $('templateCards');
+    TEMPLATES.forEach((t) => {
+      const card = document.createElement('div');
+      card.className = 'preset-card';
+      card.innerHTML = `<div class="preset-swatch" style="background:${t.bg};">${t.ico}</div><span>${t.name}</span>`;
+      card.onclick = () => {
+        document.querySelectorAll('#templateCards .preset-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        $('photoMotion').value = t.motion;
+        activeFx = t.fx;
+        activeTextStyle = t.tstyle;
+        $('textColor').value = t.tcolor;
+        setFilterValues(t.b, t.c, t.s, t.sp, t.h);
+        document.querySelectorAll('#fxChips .chip').forEach(c => c.classList.toggle('active', c.dataset.fx === t.fx));
+        document.querySelectorAll('#textStyleChips .chip').forEach(c => c.classList.toggle('active', c.dataset.tstyle === t.tstyle));
+        drawFrame();
+        statusBar.textContent = `Đã áp dụng mẫu: ${t.name}`;
+      };
+      templateWrap.appendChild(card);
+    });
+
+    // Render Filters
+    const filterCardsWrap = $('filterCards');
+    FILTER_PRESETS.forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = 'preset-card' + (idx === 0 ? ' active' : '');
+      const fStr = `brightness(${p.b}%) contrast(${p.c}%) saturate(${p.s}%) sepia(${p.sp}%) hue-rotate(${p.h}deg)`;
+      card.innerHTML = `<div class="preset-swatch" style="filter:${fStr};"></div><span>${p.name}</span>`;
+      card.onclick = () => {
+        document.querySelectorAll('#filterCards .preset-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        setFilterValues(p.b, p.c, p.s, p.sp, p.h);
+        drawFrame();
+      };
+      filterCardsWrap.appendChild(card);
+    });
+
+    function setFilterValues(b, c, s, sp, h) {
+      $('fBright').value = b; $('fBrightVal').textContent = b + '%';
+      $('fContrast').value = c; $('fContrastVal').textContent = c + '%';
+      $('fSat').value = s; $('fSatVal').textContent = s + '%';
+      $('fSepia').value = sp; $('fSepiaVal').textContent = sp + '%';
+      $('fHue').value = h; $('fHueVal').textContent = h + '°';
+    }
+
+    // Bottom dock switching
+    document.querySelectorAll('.dock button').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tool-tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.dock button').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         btn.classList.add('active');
         $('tab-' + btn.dataset.tab).classList.add('active');
       });
     });
 
+    document.querySelectorAll('#textStyleChips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#textStyleChips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeTextStyle = chip.dataset.tstyle;
+        if (activeTextStyle === 'tiktok') $('textColor').value = '#ffe600';
+        else if (activeTextStyle === 'neon') $('textColor').value = '#00f0ff';
+        else if (activeTextStyle === 'pink') $('textColor').value = '#ff4da6';
+        else $('textColor').value = '#ffffff';
+        drawFrame();
+      });
+    });
+
+    document.querySelectorAll('#fxChips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#fxChips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFx = chip.dataset.fx;
+        drawFrame();
+      });
+    });
+
     function getFilterString() {
-      const b = $('fBright').value;
-      const c = $('fContrast').value;
-      const s = $('fSat').value;
-      let str = `brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
-      if (extraSepia > 0) str += ` sepia(${extraSepia})`;
+      const b = $('fBright').value, c = $('fContrast').value, s = $('fSat').value, sp = $('fSepia').value, h = $('fHue').value;
+      let str = `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${sp}%) hue-rotate(${h}deg)`;
+      if (activeFx === 'glow') str += ' brightness(1.08) contrast(1.05)';
       return str;
     }
 
-    $('videoInput').addEventListener('change', async (e) => {
+    // Add both Photos and Videos
+    $('mediaInput').addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      statusBar.textContent = 'Đang nạp video...';
+      statusBar.textContent = 'Đang nạp ảnh / video...';
       for (const file of files) {
         const url = URL.createObjectURL(file);
-        const meta = await readVideoMeta(url);
-        clips.push({
-          id: Date.now() + Math.random(),
-          name: file.name.length > 14 ? file.name.slice(0, 12) + '…' : file.name,
-          url,
-          duration: meta.duration,
-          width: meta.width,
-          height: meta.height,
-          start: 0,
-          end: Number(meta.duration.toFixed(1))
-        });
+        const isImg = file.type.startsWith('image/');
+        if (isImg) {
+          const img = await loadImage(url);
+          clips.push({
+            id: Date.now() + Math.random(),
+            type: 'image',
+            name: '🖼 ' + (file.name.length > 9 ? file.name.slice(0, 7) + '…' : file.name),
+            url, img,
+            duration: 3.0,
+            width: img.width || 720,
+            height: img.height || 1280,
+            start: 0,
+            end: 3.0
+          });
+        } else {
+          const meta = await readVideoMeta(url);
+          clips.push({
+            id: Date.now() + Math.random(),
+            type: 'video',
+            name: '🎬 ' + (file.name.length > 9 ? file.name.slice(0, 7) + '…' : file.name),
+            url,
+            duration: meta.duration,
+            width: meta.width,
+            height: meta.height,
+            start: 0,
+            end: Number(meta.duration.toFixed(1))
+          });
+        }
       }
       e.target.value = '';
       if (activeClipIdx === -1) selectClip(0);
       else renderClipStrip();
       updateTotalDurationUI();
-      statusBar.textContent = `Đã có ${clips.length} clip trong dự án`;
+      statusBar.textContent = `Đã thêm ${clips.length} mục — hãy chọn Mẫu sẵn!`;
     });
+
+    function loadImage(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(img);
+        img.src = url;
+      });
+    }
 
     function readVideoMeta(url) {
       return new Promise((resolve) => {
         const v = document.createElement('video');
         v.preload = 'metadata';
         v.src = url;
-        v.onloadedmetadata = () => {
-          resolve({ duration: v.duration || 0, width: v.videoWidth || 720, height: v.videoHeight || 1280 });
-        };
+        v.onloadedmetadata = () => resolve({ duration: v.duration || 0, width: v.videoWidth || 720, height: v.videoHeight || 1280 });
         v.onerror = () => resolve({ duration: 0, width: 720, height: 1280 });
       });
     }
@@ -502,9 +767,9 @@
       strip.innerHTML = '';
       clips.forEach((c, idx) => {
         const el = document.createElement('div');
-        el.className = 'clip-item' + (idx === activeClipIdx ? ' active' : '');
-        const len = Math.max(0, c.end - c.start).toFixed(1);
-        el.textContent = `${idx + 1}. ${c.name} (${len}s)`;
+        el.className = 'clip-card' + (idx === activeClipIdx ? ' active' : '');
+        const len = Math.max(0.1, c.end - c.start).toFixed(1);
+        el.innerHTML = `<span class="c-name">${idx + 1}. ${c.name}</span><span class="c-dur">${len}s</span>`;
         el.onclick = () => selectClip(idx);
         strip.appendChild(el);
       });
@@ -515,25 +780,32 @@
       pauseAll();
       activeClipIdx = idx;
       const c = clips[idx];
-      video.src = c.url;
-      video.load();
-      video.onloadedmetadata = () => {
-        updateCanvasSize(c);
-        $('emptyHint').style.display = 'none';
-        $('playBtn').disabled = false;
-        $('exportBtn').disabled = false;
-        $('seekSlider').disabled = false;
-        $('trimStart').value = c.start;
-        $('trimEnd').value = c.end;
-        $('seekSlider').min = c.start;
-        $('seekSlider').max = c.end;
-        $('seekSlider').value = c.start;
-        video.currentTime = c.start;
-        video.volume = parseFloat($('origVol').value);
-        updateTotalDurationUI();
-        renderClipStrip();
-      };
-      video.onseeked = drawFrame;
+      photoElapsed = 0;
+      $('emptyHint').style.display = 'none';
+      $('playBtn').disabled = false;
+      $('exportBtn').disabled = false;
+      $('seekSlider').disabled = false;
+      $('trimStart').value = c.start;
+      $('trimEnd').value = c.end;
+      $('seekSlider').min = c.start;
+      $('seekSlider').max = c.end;
+      $('seekSlider').value = c.start;
+      updateCanvasSize(c);
+      updateTotalDurationUI();
+      renderClipStrip();
+
+      if (c.type === 'video') {
+        video.src = c.url;
+        video.load();
+        video.onloadedmetadata = () => {
+          video.currentTime = c.start;
+          video.volume = parseFloat($('origVol').value);
+          drawFrame();
+        };
+        video.onseeked = drawFrame;
+      } else {
+        drawFrame();
+      }
     }
 
     function updateCanvasSize(clip) {
@@ -545,44 +817,82 @@
     }
 
     function getTotalDuration() {
-      return clips.reduce((sum, c) => sum + Math.max(0, c.end - c.start), 0);
+      return clips.reduce((sum, c) => sum + Math.max(0.1, c.end - c.start), 0);
     }
-
-    function updateTotalDurationUI() {
-      $('durTime').textContent = getTotalDuration().toFixed(1);
-    }
+    function updateTotalDurationUI() { $('durTime').textContent = getTotalDuration().toFixed(1); }
 
     function drawFrame() {
-      if (!video.videoWidth) return;
+      const c = clips[activeClipIdx];
+      if (!c) return;
       const cw = canvas.width, ch = canvas.height;
-      const vw = video.videoWidth, vh = video.videoHeight;
+      const source = c.type === 'image' ? c.img : video;
+      const sw = c.type === 'image' ? (c.img?.width || 720) : video.videoWidth;
+      const sh = c.type === 'image' ? (c.img?.height || 1280) : video.videoHeight;
+      if (!sw || !sh) return;
 
       ctx.save();
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, cw, ch);
 
-      const scaleContain = Math.min(cw / vw, ch / vh);
-      const dw = vw * scaleContain, dh = vh * scaleContain;
+      const scaleContain = Math.min(cw / sw, ch / sh);
+      const dw = sw * scaleContain, dh = sh * scaleContain;
       const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
 
       if ($('bgMode').value === 'blur' && (Math.abs(dw - cw) > 2 || Math.abs(dh - ch) > 2)) {
-        const scaleCover = Math.max(cw / vw, ch / vh);
-        const bw = vw * scaleCover, bh = vh * scaleCover;
+        const scaleCover = Math.max(cw / sw, ch / sh);
+        const bw = sw * scaleCover, bh = sh * scaleCover;
         ctx.save();
-        ctx.filter = 'blur(22px) brightness(0.65)';
-        ctx.drawImage(video, (cw - bw) / 2, (ch - bh) / 2, bw, bh);
+        ctx.filter = 'blur(22px) brightness(0.55)';
+        ctx.drawImage(source, (cw - bw) / 2, (ch - bh) / 2, bw, bh);
         ctx.restore();
       }
 
+      // Compute photo motion (Ken Burns / Pulse)
+      let scale = 1, offX = 0;
+      if (c.type === 'image') {
+        const dur = Math.max(0.1, c.end - c.start);
+        const prog = Math.min(1, Math.max(0, photoElapsed / dur));
+        const motion = $('photoMotion').value;
+        if (motion === 'zoomIn') scale = 1 + prog * 0.16;
+        else if (motion === 'zoomOut') scale = 1.16 - prog * 0.16;
+        else if (motion === 'panLeft') { scale = 1.14; offX = (0.5 - prog) * cw * 0.1; }
+        else if (motion === 'panRight') { scale = 1.14; offX = (prog - 0.5) * cw * 0.1; }
+        else if (motion === 'pulse') scale = 1 + Math.abs(Math.sin(photoElapsed * 5.2)) * 0.08;
+      }
+
+      ctx.save();
+      ctx.translate(cw / 2 + offX, ch / 2);
+      if (activeFx === 'flip') ctx.scale(-scale, scale);
+      else ctx.scale(scale, scale);
       ctx.filter = getFilterString();
-      ctx.drawImage(video, dx, dy, dw, dh);
+      ctx.drawImage(source, dx - cw / 2, dy - ch / 2, dw, dh);
       ctx.restore();
 
+      // FX overlays
+      if (activeFx === 'vignette') {
+        const grad = ctx.createRadialGradient(cw/2, ch/2, Math.min(cw,ch)*0.3, cw/2, ch/2, Math.max(cw,ch)*0.72);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.68)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, cw, ch);
+      } else if (activeFx === 'cinema') {
+        const bar = Math.round(ch * 0.11);
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, cw, bar);
+        ctx.fillRect(0, ch - bar, cw, bar);
+      } else if (activeFx === 'glow') {
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.filter = 'blur(14px)';
+        ctx.drawImage(source, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      // Logo
       if (logoImg) {
         const size = parseInt($('logoSize').value, 10) || 140;
         const aspect = logoImg.width / (logoImg.height || 1);
-        const lw = size;
-        const lh = size / aspect;
+        const lw = size, lh = size / aspect;
         const pad = 24;
         let lx = cw - lw - pad, ly = pad;
         const pos = $('logoPos').value;
@@ -593,65 +903,97 @@
         ctx.drawImage(logoImg, lx, ly, lw, lh);
       }
 
+      // Text Overlay
       const text = $('overlayText').value.trim();
       if (text) {
-        const size = parseInt($('textSize').value, 10) || 44;
+        const size = parseInt($('textSize').value, 10) || 46;
         ctx.save();
-        ctx.font = `bold ${size}px sans-serif`;
+        ctx.font = `800 ${size}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        let y = ch - size * 1.6;
-        if ($('textPos').value === 'top') y = size * 1.6;
+        let y = ch - size * 1.8;
+        if ($('textPos').value === 'top') y = size * 1.8;
         if ($('textPos').value === 'middle') y = ch / 2;
 
-        if ($('textBgCheck').checked) {
-          const w = ctx.measureText(text).width + 28;
-          ctx.fillStyle = 'rgba(0,0,0,0.6)';
-          ctx.fillRect(cw / 2 - w / 2, y - size * 0.7, w, size * 1.4);
+        if (activeTextStyle === 'badge') {
+          const w = ctx.measureText(text).width + 36;
+          ctx.fillStyle = 'rgba(0,0,0,0.75)';
+          ctx.beginPath();
+          ctx.roundRect(cw/2 - w/2, y - size*0.72, w, size*1.44, 14);
+          ctx.fill();
+          ctx.fillStyle = $('textColor').value;
+          ctx.fillText(text, cw/2, y);
+        } else if (activeTextStyle === 'neon') {
+          ctx.shadowColor = '#00f0ff'; ctx.shadowBlur = 18;
+          ctx.fillStyle = $('textColor').value; ctx.fillText(text, cw/2, y);
+        } else if (activeTextStyle === 'pink') {
+          ctx.shadowColor = '#ff2a6d'; ctx.shadowBlur = 18;
+          ctx.fillStyle = $('textColor').value; ctx.fillText(text, cw/2, y);
+        } else {
+          ctx.lineWidth = Math.max(4, size * 0.14);
+          ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+          ctx.strokeText(text, cw/2, y);
+          ctx.fillStyle = $('textColor').value;
+          ctx.fillText(text, cw/2, y);
         }
-        ctx.lineWidth = Math.max(3, size * 0.12);
-        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-        ctx.strokeText(text, cw / 2, y);
-        ctx.fillStyle = $('textColor').value;
-        ctx.fillText(text, cw / 2, y);
         ctx.restore();
       }
+      ctx.restore();
     }
 
-    function playLoop() {
-      if (!isPlaying) return;
-      drawFrame();
-      const c = clips[activeClipIdx];
-      if (!c) return;
-      $('curTime').textContent = video.currentTime.toFixed(1);
-      $('seekSlider').value = video.currentTime;
-
-      if (video.currentTime >= c.end || video.ended) {
-        if (activeClipIdx < clips.length - 1) {
-          const next = activeClipIdx + 1;
-          activeClipIdx = next;
-          const nc = clips[next];
+    function advanceOrStop() {
+      if (activeClipIdx < clips.length - 1) {
+        const next = activeClipIdx + 1;
+        activeClipIdx = next;
+        photoElapsed = 0;
+        const nc = clips[next];
+        updateCanvasSize(nc);
+        $('seekSlider').min = nc.start;
+        $('seekSlider').max = nc.end;
+        $('trimStart').value = nc.start;
+        $('trimEnd').value = nc.end;
+        renderClipStrip();
+        if (nc.type === 'video') {
           video.src = nc.url;
           video.load();
           video.onloadedmetadata = () => {
-            updateCanvasSize(nc);
             video.currentTime = nc.start;
             video.playbackRate = parseFloat($('speedSelect').value);
             video.volume = parseFloat($('origVol').value);
-            $('seekSlider').min = nc.start;
-            $('seekSlider').max = nc.end;
-            $('trimStart').value = nc.start;
-            $('trimEnd').value = nc.end;
-            renderClipStrip();
             video.play();
+            lastTick = performance.now();
             rafId = requestAnimationFrame(playLoop);
           };
           return;
-        } else {
-          pauseAll();
-          video.currentTime = c.start;
-          return;
         }
+        lastTick = performance.now();
+        rafId = requestAnimationFrame(playLoop);
+      } else {
+        pauseAll();
+        photoElapsed = 0;
+        drawFrame();
+      }
+    }
+
+    function playLoop(now) {
+      if (!isPlaying) return;
+      const c = clips[activeClipIdx];
+      if (!c) return;
+      const dt = ((now - lastTick) / 1000) * parseFloat($('speedSelect').value);
+      lastTick = now;
+
+      if (c.type === 'image') {
+        photoElapsed += Math.max(0, dt);
+        const cur = c.start + photoElapsed;
+        $('curTime').textContent = Math.min(c.end, cur).toFixed(1);
+        $('seekSlider').value = Math.min(c.end, cur);
+        drawFrame();
+        if (cur >= c.end) { advanceOrStop(); return; }
+      } else {
+        drawFrame();
+        $('curTime').textContent = video.currentTime.toFixed(1);
+        $('seekSlider').value = video.currentTime;
+        if (video.currentTime >= c.end || video.ended) { video.pause(); advanceOrStop(); return; }
       }
       rafId = requestAnimationFrame(playLoop);
     }
@@ -660,44 +1002,47 @@
       isPlaying = false;
       video.pause();
       bgmAudio.pause();
-      $('playBtn').textContent = '▶ Phát';
+      $('playBtn').textContent = '▶';
       cancelAnimationFrame(rafId);
     }
 
     $('playBtn').addEventListener('click', () => {
       if (!clips.length) return;
-      if (isPlaying) {
-        pauseAll();
-      } else {
+      if (isPlaying) pauseAll();
+      else {
         const c = clips[activeClipIdx];
-        if (video.currentTime < c.start || video.currentTime >= c.end) video.currentTime = c.start;
-        video.playbackRate = parseFloat($('speedSelect').value);
-        video.volume = parseFloat($('origVol').value);
         isPlaying = true;
-        $('playBtn').textContent = '⏸ Dừng';
-        video.play();
-        if (bgmAudio.src) {
-          bgmAudio.volume = parseFloat($('bgmVol').value);
-          bgmAudio.play().catch(() => {});
+        $('playBtn').textContent = '⏸';
+        lastTick = performance.now();
+        if (c.type === 'video') {
+          if (video.currentTime < c.start || video.currentTime >= c.end) video.currentTime = c.start;
+          video.playbackRate = parseFloat($('speedSelect').value);
+          video.volume = parseFloat($('origVol').value);
+          video.play();
+        } else {
+          if (photoElapsed >= c.end - c.start) photoElapsed = 0;
         }
+        if (bgmAudio.src) { bgmAudio.volume = parseFloat($('bgmVol').value); bgmAudio.play().catch(() => {}); }
         rafId = requestAnimationFrame(playLoop);
       }
     });
 
     $('seekSlider').addEventListener('input', () => {
-      video.currentTime = parseFloat($('seekSlider').value);
-      $('curTime').textContent = video.currentTime.toFixed(1);
+      const val = parseFloat($('seekSlider').value);
+      const c = clips[activeClipIdx];
+      if (!c) return;
+      if (c.type === 'image') { photoElapsed = Math.max(0, val - c.start); drawFrame(); }
+      else video.currentTime = val;
+      $('curTime').textContent = val.toFixed(1);
     });
-
-    $('speedSelect').addEventListener('change', () => {
-      video.playbackRate = parseFloat($('speedSelect').value);
-    });
+    $('speedSelect').addEventListener('change', () => { video.playbackRate = parseFloat($('speedSelect').value); });
 
     function syncTrim() {
       const c = clips[activeClipIdx];
       if (!c) return;
-      c.start = Math.max(0, Math.min(c.duration, parseFloat($('trimStart').value) || 0));
-      c.end = Math.max(c.start + 0.1, Math.min(c.duration, parseFloat($('trimEnd').value) || c.duration));
+      c.start = Math.max(0, parseFloat($('trimStart').value) || 0);
+      c.end = Math.max(c.start + 0.5, parseFloat($('trimEnd').value) || (c.type === 'image' ? c.start + 3 : c.duration));
+      if (c.type === 'video') c.end = Math.min(c.duration, c.end);
       $('seekSlider').min = c.start;
       $('seekSlider').max = c.end;
       renderClipStrip();
@@ -705,110 +1050,58 @@
     }
     $('trimStart').addEventListener('change', syncTrim);
     $('trimEnd').addEventListener('change', syncTrim);
-    $('setStartBtn').addEventListener('click', () => { $('trimStart').value = video.currentTime.toFixed(1); syncTrim(); });
-    $('setEndBtn').addEventListener('click', () => { $('trimEnd').value = video.currentTime.toFixed(1); syncTrim(); });
+    $('setStartBtn').addEventListener('click', () => { $('trimStart').value = (clips[activeClipIdx]?.type === 'image' ? photoElapsed : video.currentTime).toFixed(1); syncTrim(); });
+    $('setEndBtn').addEventListener('click', () => { $('trimEnd').value = (clips[activeClipIdx]?.type === 'image' ? photoElapsed : video.currentTime).toFixed(1); syncTrim(); });
 
     $('moveLeftBtn').addEventListener('click', () => {
       if (activeClipIdx <= 0) return;
       [clips[activeClipIdx - 1], clips[activeClipIdx]] = [clips[activeClipIdx], clips[activeClipIdx - 1]];
-      activeClipIdx--;
-      renderClipStrip();
+      activeClipIdx--; renderClipStrip();
     });
     $('moveRightBtn').addEventListener('click', () => {
       if (activeClipIdx < 0 || activeClipIdx >= clips.length - 1) return;
       [clips[activeClipIdx + 1], clips[activeClipIdx]] = [clips[activeClipIdx], clips[activeClipIdx + 1]];
-      activeClipIdx++;
-      renderClipStrip();
+      activeClipIdx++; renderClipStrip();
     });
     $('deleteClipBtn').addEventListener('click', () => {
       if (activeClipIdx < 0) return;
-      pauseAll();
-      clips.splice(activeClipIdx, 1);
+      pauseAll(); clips.splice(activeClipIdx, 1);
       if (!clips.length) {
-        activeClipIdx = -1;
-        video.src = '';
+        activeClipIdx = -1; video.src = '';
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         $('emptyHint').style.display = 'block';
-        $('playBtn').disabled = true;
-        $('exportBtn').disabled = true;
-        $('seekSlider').disabled = true;
-        renderClipStrip();
-        updateTotalDurationUI();
-        return;
+        $('playBtn').disabled = true; $('exportBtn').disabled = true; $('seekSlider').disabled = true;
+        renderClipStrip(); updateTotalDurationUI(); return;
       }
       selectClip(Math.min(activeClipIdx, clips.length - 1));
     });
 
-    document.querySelectorAll('#ratioChips .chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('#ratioChips .chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        ratioMode = chip.dataset.ratio;
-        updateCanvasSize(clips[activeClipIdx]);
-      });
-    });
+    $('ratioSelect').addEventListener('change', () => { ratioMode = $('ratioSelect').value; updateCanvasSize(clips[activeClipIdx]); });
     $('bgMode').addEventListener('change', drawFrame);
-
-    ['overlayText', 'textColor', 'textSize', 'textPos', 'textBgCheck'].forEach(id => {
-      $(id).addEventListener('input', drawFrame);
+    $('photoMotion').addEventListener('change', drawFrame);
+    ['overlayText', 'textColor', 'textSize', 'textPos'].forEach(id => $(id).addEventListener('input', drawFrame));
+    [['fBright','fBrightVal','%'],['fContrast','fContrastVal','%'],['fSat','fSatVal','%'],['fSepia','fSepiaVal','%'],['fHue','fHueVal','°']].forEach(([id,lbl,u]) => {
+      $(id).addEventListener('input', () => { $(lbl).textContent = $(id).value + u; drawFrame(); });
     });
 
     $('logoInput').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const img = new Image();
-      img.onload = () => { logoImg = img; drawFrame(); };
-      img.src = URL.createObjectURL(f);
+      const f = e.target.files[0]; if (!f) return;
+      const img = new Image(); img.onload = () => { logoImg = img; drawFrame(); }; img.src = URL.createObjectURL(f);
     });
     $('clearLogoBtn').addEventListener('click', () => { logoImg = null; $('logoInput').value = ''; drawFrame(); });
     $('logoSize').addEventListener('input', () => { $('logoSizeVal').textContent = $('logoSize').value + 'px'; drawFrame(); });
     $('logoPos').addEventListener('change', drawFrame);
 
-    const presets = {
-      normal: { b: 100, c: 100, s: 100, sp: 0 },
-      bright: { b: 120, c: 108, s: 105, sp: 0 },
-      cinema: { b: 96, c: 128, s: 115, sp: 0 },
-      bw:     { b: 105, c: 120, s: 0, sp: 0 },
-      vintage:{ b: 102, c: 110, s: 115, sp: 0.45 }
-    };
-    document.querySelectorAll('#filterChips .chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        const p = presets[chip.dataset.preset];
-        $('fBright').value = p.b; $('fBrightVal').textContent = p.b + '%';
-        $('fContrast').value = p.c; $('fContrastVal').textContent = p.c + '%';
-        $('fSat').value = p.s; $('fSatVal').textContent = p.s + '%';
-        extraSepia = p.sp;
-        drawFrame();
-      });
-    });
-    [['fBright', 'fBrightVal'], ['fContrast', 'fContrastVal'], ['fSat', 'fSatVal']].forEach(([id, lbl]) => {
-      $(id).addEventListener('input', () => { $(lbl).textContent = $(id).value + '%'; drawFrame(); });
-    });
-
-    $('origVol').addEventListener('input', () => {
-      const v = parseFloat($('origVol').value);
-      video.volume = v;
-      $('origVolVal').textContent = Math.round(v * 100) + '%';
-    });
+    $('origVol').addEventListener('input', () => { const v = parseFloat($('origVol').value); video.volume = v; $('origVolVal').textContent = Math.round(v*100)+'%'; });
     $('bgmInput').addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      bgmAudio.src = URL.createObjectURL(f);
-      bgmAudio.volume = parseFloat($('bgmVol').value);
+      const f = e.target.files[0]; if (!f) return;
+      bgmAudio.src = URL.createObjectURL(f); bgmAudio.volume = parseFloat($('bgmVol').value);
       $('bgmName').textContent = 'Đang dùng: ' + f.name;
     });
-    $('clearBgmBtn').addEventListener('click', () => {
-      bgmAudio.pause(); bgmAudio.src = ''; $('bgmInput').value = ''; $('bgmName').textContent = 'Chưa chọn nhạc nền';
-    });
-    $('bgmVol').addEventListener('input', () => {
-      const v = parseFloat($('bgmVol').value);
-      bgmAudio.volume = v;
-      $('bgmVolVal').textContent = Math.round(v * 100) + '%';
-    });
+    $('clearBgmBtn').addEventListener('click', () => { bgmAudio.pause(); bgmAudio.src = ''; $('bgmInput').value = ''; $('bgmName').textContent = 'Chưa chọn nhạc nền'; });
+    $('bgmVol').addEventListener('input', () => { const v = parseFloat($('bgmVol').value); bgmAudio.volume = v; $('bgmVolVal').textContent = Math.round(v*100)+'%'; });
 
-    // Export all clips sequentially prioritizing MP4 with progress bar & direct save
+    // EXPORT ALL (PHOTOS + VIDEOS) TO MP4 (WITH WEBM FALLBACK)
     $('exportBtn').addEventListener('click', async () => {
       if (isExporting || !clips.length) return;
       pauseAll();
@@ -827,19 +1120,11 @@
       }
 
       const canvasStream = canvas.captureStream(25);
-
       try {
-        if (video.captureStream) {
-          const vs = video.captureStream();
-          vs.getAudioTracks().forEach(t => canvasStream.addTrack(t));
-        }
-        if (bgmAudio.src && bgmAudio.captureStream) {
-          const bs = bgmAudio.captureStream();
-          bs.getAudioTracks().forEach(t => canvasStream.addTrack(t));
-        }
+        if (video.captureStream) video.captureStream().getAudioTracks().forEach(t => canvasStream.addTrack(t));
+        if (bgmAudio.src && bgmAudio.captureStream) bgmAudio.captureStream().getAudioTracks().forEach(t => canvasStream.addTrack(t));
       } catch (e) {}
 
-      // Ưu tiên xuất chuẩn MP4 trước, tự động dự phòng sang WebM nếu WebView không hỗ trợ
       const mimeTypes = [
         'video/mp4;codecs=avc1,mp4a.40.2',
         'video/mp4',
@@ -850,49 +1135,41 @@
       ];
       const supportedMime = mimeTypes.find(t => MediaRecorder.isTypeSupported(t)) || '';
       const chunks = [];
-      const recorder = supportedMime
-        ? new MediaRecorder(canvasStream, { mimeType: supportedMime })
-        : new MediaRecorder(canvasStream);
-
+      const recorder = supportedMime ? new MediaRecorder(canvasStream, { mimeType: supportedMime }) : new MediaRecorder(canvasStream);
       recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
       recorder.onstop = async () => {
         const finalType = supportedMime || 'video/webm';
         const ext = finalType.includes('mp4') ? 'mp4' : 'webm';
         const blob = new Blob(chunks, { type: finalType });
-        const fileName = `mini-capcut-pro-${Date.now()}.${ext}`;
+        const fileName = `capcut-studio-${Date.now()}.${ext}`;
         bgmAudio.pause();
         pBar.style.width = '100%';
 
-        if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+        if (window.Capacitor?.isNativePlatform?.()) {
           try {
-            statusBar.textContent = `100% - Đang lưu file .${ext} vào bộ nhớ máy...`;
+            statusBar.textContent = `100% - Đang lưu .${ext} vào Documents...`;
             const base64Data = await new Promise((resolve, reject) => {
               const reader = new FileReader();
               reader.onloadend = () => resolve(reader.result.split(',')[1]);
               reader.onerror = reject;
               reader.readAsDataURL(blob);
             });
-
-            const Filesystem = window.Capacitor.Plugins.Filesystem;
-            await Filesystem.writeFile({
-              path: fileName,
-              data: base64Data,
-              directory: 'DOCUMENTS',
-              recursive: true
+            await window.Capacitor.Plugins.Filesystem.writeFile({
+              path: fileName, data: base64Data, directory: 'DOCUMENTS', recursive: true
             });
-            statusBar.textContent = `Đã lưu thành công: Documents/${fileName}`;
-            alert(`Đã lưu video thành công!\nĐịnh dạng: ${ext.toUpperCase()}\nTên file: ${fileName}\nVị trí: Bộ nhớ máy -> Documents`);
+            statusBar.textContent = `Đã lưu: Documents/${fileName}`;
+            alert(`Xuất video thành công!\nĐịnh dạng: ${ext.toUpperCase()}\nTên: ${fileName}\nVị trí: Bộ nhớ máy -> Documents`);
           } catch (err) {
-            statusBar.textContent = 'Lỗi khi lưu file: ' + (err.message || err);
+            statusBar.textContent = 'Lỗi lưu file: ' + (err.message || err);
             alert('Không lưu được file trong APK: ' + (err.message || err));
           }
         } else {
-          const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
-          a.href = url;
+          a.href = URL.createObjectURL(blob);
           a.download = fileName;
           a.click();
-          statusBar.textContent = `Xuất xong 100%! Đã tải về: ${fileName}`;
+          statusBar.textContent = `Xuất xong 100%! Đã tải: ${fileName}`;
         }
 
         setTimeout(() => { pWrap.style.display = 'none'; }, 1500);
@@ -902,43 +1179,55 @@
       };
 
       recorder.start(200);
-      if (bgmAudio.src) {
-        bgmAudio.currentTime = 0;
-        bgmAudio.play().catch(() => {});
-      }
+      if (bgmAudio.src) { bgmAudio.currentTime = 0; bgmAudio.play().catch(() => {}); }
 
       const totalDur = Math.max(0.1, getTotalDuration());
       for (let i = 0; i < clips.length; i++) {
         activeClipIdx = i;
         const c = clips[i];
-        const prevDur = clips.slice(0, i).reduce((s, x) => s + Math.max(0, x.end - x.start), 0);
-        await new Promise((resolve) => {
-          video.src = c.url;
-          video.load();
-          video.onloadedmetadata = () => {
-            updateCanvasSize(c);
-            video.currentTime = c.start;
-            video.playbackRate = parseFloat($('speedSelect').value);
-            video.onseeked = () => {
-              video.onseeked = drawFrame;
-              video.play();
-              const timer = setInterval(() => {
-                drawFrame();
-                const done = prevDur + Math.max(0, Math.min(c.end, video.currentTime) - c.start);
-                const pct = Math.min(100, Math.round((done / totalDur) * 100));
-                pBar.style.width = pct + '%';
-                $('curTime').textContent = video.currentTime.toFixed(1);
-                $('seekSlider').value = video.currentTime;
-                statusBar.textContent = `Đang xuất clip ${i + 1}/${clips.length}... ${pct}%`;
-                if (video.currentTime >= c.end || video.ended) {
-                  clearInterval(timer);
-                  video.pause();
-                  resolve();
-                }
-              }, 33);
+        const prevDur = clips.slice(0, i).reduce((s, x) => s + Math.max(0.1, x.end - x.start), 0);
+        updateCanvasSize(c);
+
+        if (c.type === 'image') {
+          photoElapsed = 0;
+          const dur = Math.max(0.5, c.end - c.start);
+          const startTs = performance.now();
+          await new Promise((resolve) => {
+            const timer = setInterval(() => {
+              photoElapsed = (performance.now() - startTs) / 1000;
+              drawFrame();
+              const done = prevDur + Math.min(dur, photoElapsed);
+              const pct = Math.min(100, Math.round((done / totalDur) * 100));
+              pBar.style.width = pct + '%';
+              $('curTime').textContent = Math.min(dur, photoElapsed).toFixed(1);
+              statusBar.textContent = `Đang xuất mục ${i + 1}/${clips.length}... ${pct}%`;
+              if (photoElapsed >= dur) { clearInterval(timer); resolve(); }
+            }, 33);
+          });
+        } else {
+          await new Promise((resolve) => {
+            video.src = c.url; video.load();
+            video.onloadedmetadata = () => {
+              video.currentTime = c.start;
+              video.playbackRate = parseFloat($('speedSelect').value);
+              video.onseeked = () => {
+                video.onseeked = drawFrame;
+                video.play();
+                const timer = setInterval(() => {
+                  drawFrame();
+                  const done = prevDur + Math.max(0, Math.min(c.end, video.currentTime) - c.start);
+                  const pct = Math.min(100, Math.round((done / totalDur) * 100));
+                  pBar.style.width = pct + '%';
+                  $('curTime').textContent = video.currentTime.toFixed(1);
+                  statusBar.textContent = `Đang xuất mục ${i + 1}/${clips.length}... ${pct}%`;
+                  if (video.currentTime >= c.end || video.ended) {
+                    clearInterval(timer); video.pause(); resolve();
+                  }
+                }, 33);
+              };
             };
-          };
-        });
+          });
+        }
       }
 
       recorder.stop();
